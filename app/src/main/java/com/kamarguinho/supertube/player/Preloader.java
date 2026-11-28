@@ -70,6 +70,9 @@ public final class Preloader {
             preparedFor = url;
         }
         Bg.executor().execute(() -> {
+            // Prioridade baixa: não pode atrapalhar o som do que está tocando
+            final int before = android.os.Process.getThreadPriority(android.os.Process.myTid());
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
             try {
                 final String next = nextUrlFor(info);
                 if (next == null) {
@@ -89,6 +92,8 @@ public final class Preloader {
                         preparedFor = null; // tenta de novo depois
                     }
                 }
+            } finally {
+                android.os.Process.setThreadPriority(before);
             }
         });
     }

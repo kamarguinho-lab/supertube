@@ -54,7 +54,8 @@ public class PlayerService extends Service {
     /** Um único player para o app inteiro: a tela e o serviço usam o mesmo. */
     public static synchronized ExoPlayer getPlayer(final Context context) {
         if (player == null) {
-            player = new ExoPlayer.Builder(context.getApplicationContext())
+            player = new ExoPlayer.Builder(context.getApplicationContext(),
+                    new Renderers(context.getApplicationContext()))
                     .setAudioAttributes(new AudioAttributes.Builder()
                             .setUsage(C.USAGE_MEDIA)
                             .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)

@@ -113,7 +113,8 @@ public class TvPlayerActivity extends AppCompatActivity {
         resolver = new MediaResolver(this);
         setupPanel();
 
-        player = new ExoPlayer.Builder(this)
+        player = new ExoPlayer.Builder(this,
+                new com.kamarguinho.supertube.player.Renderers(this))
                 .setAudioAttributes(new AudioAttributes.Builder()
                         .setUsage(C.USAGE_MEDIA)
                         .setContentType(C.AUDIO_CONTENT_TYPE_MOVIE)
