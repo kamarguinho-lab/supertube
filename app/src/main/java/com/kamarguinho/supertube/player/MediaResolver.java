@@ -201,20 +201,37 @@ public final class MediaResolver {
         if (list == null) {
             return null;
         }
+        // Escolhe a maior resolução que o aparelho toca liso (decodificador por hardware
+        // ou H.264); vídeos VP9/AV1 só por software engasgam, então ficam de reserva.
         VideoStream best = null;
+        int bestRank = -1;
+        VideoStream heavy = null;
         for (final VideoStream v : list) {
-            if (unsupported(v) || !Quality.canPlay(v)) {
+            if (unsupported(v) || v.getHeight() > maxHeight) {
+                continue;
+            }
+            final int r = Quality.rank(v);
+            if (r <= 0) {
+                continue;
+            }
+            if (r == 1) {
+                if (heavy == null || v.getHeight() < heavy.getHeight()) {
+                    heavy = v;
+                }
                 continue;
             }
             final int h = v.getHeight();
-            if (h > maxHeight) {
-                continue;
-            }
-            if (best == null || h > best.getHeight()
-                    || (h == best.getHeight() && v.getFormat() == MediaFormat.MPEG_4
-                    && best.getFormat() != MediaFormat.MPEG_4)) {
+            final int bh = best == null ? -1 : best.getHeight();
+            final boolean better = h > bh
+                    || (h == bh && r > bestRank)
+                    || (h == bh && r == bestRank && v.getFps() < best.getFps());
+            if (better) {
                 best = v;
+                bestRank = r;
             }
+        }
+        if (best == null) {
+            best = heavy;
         }
         if (best == null && !list.isEmpty()) {
             // Nada abaixo do limite: pega o menor disponível

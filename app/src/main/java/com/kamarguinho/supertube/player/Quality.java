@@ -92,6 +92,86 @@ public final class Quality {
         return height + "p";
     }
 
+    private static final Map<String, Integer> RANK_CACHE = new HashMap<>();
+
+    /**
+     * Quão bem o aparelho toca este vídeo sem engasgar:
+     * 4 = VP9 por hardware, 3 = H.264 ou AV1 por hardware, 2 = H.264 por software,
+     * 1 = VP9/AV1 por software (pesado, engasga em HD), 0 = não toca.
+     */
+    public static int rank(final VideoStream v) {
+        final String codec = v.getCodec() == null ? "" : v.getCodec().toLowerCase();
+        final String mime;
+        if (codec.startsWith("av01")) {
+            mime = "video/av01";
+        } else if (codec.startsWith("vp9") || codec.startsWith("vp09")) {
+            mime = "video/x-vnd.on2.vp9";
+        } else if (codec.startsWith("avc")) {
+            mime = "video/avc";
+        } else {
+            return 2;
+        }
+        final int h = Math.max(1, v.getHeight());
+        final int w = v.getWidth() > 0 ? v.getWidth() : h * 16 / 9;
+        final int fps = v.getFps() > 0 ? v.getFps() : 30;
+        final String key = mime + w + "x" + h + "@" + fps;
+        synchronized (RANK_CACHE) {
+            final Integer cached = RANK_CACHE.get(key);
+            if (cached != null) {
+                return cached;
+            }
+        }
+        boolean hw = false;
+        boolean sw = false;
+        try {
+            for (final android.media.MediaCodecInfo info
+                    : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
+                if (info.isEncoder()) {
+                    continue;
+                }
+                for (final String type : info.getSupportedTypes()) {
+                    if (!type.equalsIgnoreCase(mime)) {
+                        continue;
+                    }
+                    final android.media.MediaCodecInfo.VideoCapabilities caps =
+                            info.getCapabilitiesForType(type).getVideoCapabilities();
+                    if (caps == null || !(caps.areSizeAndRateSupported(w, h, fps)
+                            || caps.areSizeAndRateSupported(h, w, fps))) {
+                        continue;
+                    }
+                    if (isHardware(info)) {
+                        hw = true;
+                    } else {
+                        sw = true;
+                    }
+                }
+            }
+        } catch (final Exception e) {
+            sw = !"video/av01".equals(mime);
+        }
+        final int r;
+        if (hw) {
+            r = "video/x-vnd.on2.vp9".equals(mime) ? 4 : 3;
+        } else if (sw) {
+            r = "video/avc".equals(mime) ? 2 : 1;
+        } else {
+            r = 0;
+        }
+        synchronized (RANK_CACHE) {
+            RANK_CACHE.put(key, r);
+        }
+        return r;
+    }
+
+    private static boolean isHardware(final android.media.MediaCodecInfo info) {
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            return info.isHardwareAccelerated();
+        }
+        final String n = info.getName().toLowerCase();
+        return !(n.startsWith("omx.google.") || n.startsWith("c2.android.")
+                || n.contains(".sw.") || n.startsWith("omx.ffmpeg."));
+    }
+
     /** O aparelho tem decodificador para este formato e tamanho? */
     public static boolean canPlay(final VideoStream v) {
         final String codec = v.getCodec() == null ? "" : v.getCodec().toLowerCase();
