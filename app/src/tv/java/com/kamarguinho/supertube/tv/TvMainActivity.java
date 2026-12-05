@@ -123,6 +123,9 @@ public class TvMainActivity extends AppCompatActivity {
     private EditText searchInput;
     private final TvAdapters.VideoAdapter searchGrid = new TvAdapters.VideoAdapter(true);
     private TvAdapters.SuggestionAdapter suggestions;
+    /** O que foi entendido pela voz e as outras possibilidades. */
+    private String voiceQuery = "";
+    private final List<String> voiceAlternatives = new ArrayList<>();
     private int searchToken = 0;
     private int suggestToken = 0;
     private String lastSearch = null;
@@ -153,8 +156,19 @@ public class TvMainActivity extends AppCompatActivity {
                         final ArrayList<String> texts = result.getData()
                                 .getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
                         if (texts != null && !texts.isEmpty()) {
-                            searchInput.setText(texts.get(0));
-                            search(texts.get(0));
+                            // Guarda as outras opções que o reconhecimento ouviu: aparecem
+                            // primeiro na lista ao lado, para escolher se a primeira errou
+                            voiceQuery = texts.get(0).trim();
+                            voiceAlternatives.clear();
+                            for (final String t : texts) {
+                                final String clean = t.trim();
+                                if (!clean.isEmpty() && !clean.equalsIgnoreCase(voiceQuery)
+                                        && !voiceAlternatives.contains(clean)) {
+                                    voiceAlternatives.add(clean);
+                                }
+                            }
+                            searchInput.setText(voiceQuery);
+                            search(voiceQuery);
                         }
                     });
 
@@ -615,16 +629,32 @@ public class TvMainActivity extends AppCompatActivity {
             }
         });
 
-        findViewById(R.id.mic).setOnClickListener(v -> {
-            try {
-                voiceLauncher.launch(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                        .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                        .putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.tv_voice)));
-            } catch (final ActivityNotFoundException e) {
-                Toast.makeText(this, R.string.tv_no_voice, Toast.LENGTH_LONG).show();
-            }
-        });
+        findViewById(R.id.mic).setOnClickListener(v -> startVoice());
+    }
+
+    /**
+     * Busca por voz pensada para crianças: no idioma do app (não no da TV), com mais tempo
+     * para falar e pausar, e várias possibilidades do que foi dito.
+     */
+    private void startVoice() {
+        final String lang = com.kamarguinho.supertube.util.Lang.english() ? "en-US" : "pt-BR";
+        try {
+            voiceLauncher.launch(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                            RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+                    .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang)
+                    .putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false)
+                    .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 6)
+                    .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 2000L)
+                    .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS,
+                            2500L)
+                    .putExtra(RecognizerIntent
+                            .EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L)
+                    .putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.tv_voice)));
+        } catch (final ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.tv_no_voice, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void loadSuggestions(final String query) {
@@ -638,7 +668,20 @@ public class TvMainActivity extends AppCompatActivity {
                     @Override
                     public void onResult(final List<String> result) {
                         if (token == suggestToken) {
-                            suggestions.set(result.subList(0, Math.min(10, result.size())));
+                            final List<String> list = new ArrayList<>();
+                            // Depois de falar: primeiro as outras coisas que a voz pode ter dito
+                            if (query.equalsIgnoreCase(voiceQuery)) {
+                                list.addAll(voiceAlternatives);
+                            }
+                            for (final String r : result) {
+                                if (list.size() >= 12) {
+                                    break;
+                                }
+                                if (!r.equalsIgnoreCase(query) && !list.contains(r)) {
+                                    list.add(r);
+                                }
+                            }
+                            suggestions.set(list);
                         }
                     }
 
@@ -1034,5 +1077,15 @@ public class TvMainActivity extends AppCompatActivity {
                 .setPositiveButton(R.string.close, null)
                 .setOnDismissListener(d -> server.stop())
                 .show();
+    }
+
+    @Override
+    public boolean onKeyDown(final int keyCode, final KeyEvent event) {
+        // Botão de busca/microfone do controle (quando a TV deixa o app receber)
+        if (keyCode == KeyEvent.KEYCODE_SEARCH || keyCode == KeyEvent.KEYCODE_VOICE_ASSIST) {
+            startVoice();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
     }
 }
