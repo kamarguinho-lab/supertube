@@ -407,6 +407,15 @@
                     android:layout_marginTop="32dp"
                     android:background="@color/divider" />
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/blocked_channels"
+                    style="@style/Pill"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/blocked_title"
+                    app:cornerRadius="24dp" />
+
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

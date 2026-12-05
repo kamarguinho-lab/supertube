@@ -17,7 +17,7 @@ import java.util.Set;
 public final class Backup {
 
     private static final String[] PREFS = {"playlists", "favorites", "subscriptions", "history",
-            "quality", "subtitles", "audio"};
+            "quality", "subtitles", "audio", "blocked"};
 
     private Backup() {
     }
@@ -112,6 +112,7 @@ public final class Backup {
             ed.commit();
         }
         History.invalidate();
+        BlockedChannels.reload();
         return count;
     }
 }

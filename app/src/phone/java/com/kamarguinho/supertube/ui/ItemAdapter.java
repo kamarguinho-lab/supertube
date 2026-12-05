@@ -74,11 +74,25 @@ public class ItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private void addFiltered(final List<? extends InfoItem> list) {
         for (final InfoItem i : list) {
+            if (com.kamarguinho.supertube.data.BlockedChannels.isBlocked(i)) {
+                continue; // canal escondido pelo usuário
+            }
             if (i instanceof StreamInfoItem || i instanceof ChannelInfoItem
                     || i instanceof org.schabi.newpipe.extractor.playlist.PlaylistInfoItem) {
                 items.add(i);
             }
         }
+    }
+
+    /** Tira da tela os vídeos dos canais que acabaram de ser escondidos. */
+    public void removeBlocked() {
+        final java.util.Iterator<InfoItem> it = items.iterator();
+        while (it.hasNext()) {
+            if (com.kamarguinho.supertube.data.BlockedChannels.isBlocked(it.next())) {
+                it.remove();
+            }
+        }
+        notifyDataSetChanged();
     }
 
     public void clear() {
@@ -214,10 +228,17 @@ public class ItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             itemView.setOnLongClickListener(v -> {
                 if (owner.streamLongClick != null) {
                     owner.streamLongClick.onClick(item);
-                } else if (item.getUploaderUrl() != null) {
-                    ChannelActivity.open(ctx, item.getServiceId(), item.getUploaderUrl());
-                } else {
-                    Toast.makeText(ctx, R.string.no_channel, Toast.LENGTH_SHORT).show();
+                } else if (ctx instanceof android.app.Activity) {
+                    com.kamarguinho.supertube.data.BlockedChannelsUi.videoMenu(
+                            (android.app.Activity) ctx, item, () -> {
+                                if (item.getUploaderUrl() != null) {
+                                    ChannelActivity.open(ctx, item.getServiceId(),
+                                            item.getUploaderUrl());
+                                } else {
+                                    Toast.makeText(ctx, R.string.no_channel,
+                                            Toast.LENGTH_SHORT).show();
+                                }
+                            }, owner::removeBlocked);
                 }
                 return true;
             });

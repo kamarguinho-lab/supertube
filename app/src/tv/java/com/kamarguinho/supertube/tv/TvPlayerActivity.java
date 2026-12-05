@@ -297,7 +297,8 @@ public class TvPlayerActivity extends AppCompatActivity {
             return;
         }
         for (final InfoItem item : current.getRelatedItems()) {
-            if (item instanceof StreamInfoItem) {
+            if (item instanceof StreamInfoItem
+                    && !com.kamarguinho.supertube.data.BlockedChannels.isBlocked(item)) {
                 load(item.getUrl());
                 return;
             }

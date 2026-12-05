@@ -67,6 +67,7 @@ public final class Pagers {
         final List<StreamInfoItem> out = new ArrayList<>();
         for (final InfoItem i : items) {
             if (i instanceof StreamInfoItem && seen.add(i.getUrl())
+                    && !BlockedChannels.isBlocked(i)
                     && (filter == null || filter.accept((StreamInfoItem) i))) {
                 out.add((StreamInfoItem) i);
             }

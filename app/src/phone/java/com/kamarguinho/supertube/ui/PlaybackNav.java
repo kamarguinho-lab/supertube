@@ -106,7 +106,8 @@ public final class PlaybackNav {
 
     private static void playRelated(final Context context, final StreamInfo info) {
         for (final InfoItem item : info.getRelatedItems()) {
-            if (item instanceof StreamInfoItem) {
+            if (item instanceof StreamInfoItem
+                    && !com.kamarguinho.supertube.data.BlockedChannels.isBlocked(item)) {
                 play(context, item.getUrl(), true);
                 return;
             }

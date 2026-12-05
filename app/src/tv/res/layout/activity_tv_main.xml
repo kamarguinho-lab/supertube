@@ -192,6 +192,11 @@
                     android:textSize="15sp" />
 
                 <TextView
+                    android:id="@+id/you_blocked"
+                    style="@style/TvPill"
+                    android:text="@string/blocked_title" />
+
+                <TextView
                     android:id="@+id/you_sync"
                     style="@style/TvPill"
                     android:text="@string/account_sync_now" />

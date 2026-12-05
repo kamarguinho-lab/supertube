@@ -778,6 +778,8 @@ public class TvMainActivity extends AppCompatActivity {
             }
         });
         findViewById(R.id.you_sync).setOnClickListener(v -> syncNow(true));
+        findViewById(R.id.you_blocked).setOnClickListener(v ->
+                com.kamarguinho.supertube.data.BlockedChannelsUi.manage(this));
         com.kamarguinho.supertube.sync.Sync.setListener(this::refreshAfterSync);
     }
 

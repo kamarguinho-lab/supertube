@@ -186,7 +186,7 @@ final class TvAdapters {
 
         void set(final List<StreamInfoItem> list) {
             items.clear();
-            items.addAll(list);
+            items.addAll(visible(list));
             notifyDataSetChanged();
         }
 
@@ -194,10 +194,32 @@ final class TvAdapters {
             return items;
         }
 
+        void removeBlocked() {
+            final List<StreamInfoItem> keep = visible(new ArrayList<>(items));
+            items.clear();
+            items.addAll(keep);
+            notifyDataSetChanged();
+        }
+
+        /** Tira os vídeos dos canais escondidos pelo usuário. */
+        static List<StreamInfoItem> visible(final List<StreamInfoItem> list) {
+            if (com.kamarguinho.supertube.data.BlockedChannels.isEmpty()) {
+                return list;
+            }
+            final List<StreamInfoItem> out = new ArrayList<>();
+            for (final StreamInfoItem i : list) {
+                if (!com.kamarguinho.supertube.data.BlockedChannels.isBlocked(i)) {
+                    out.add(i);
+                }
+            }
+            return out;
+        }
+
         void add(final List<StreamInfoItem> list) {
             final int start = items.size();
-            items.addAll(list);
-            notifyItemRangeInserted(start, list.size());
+            final List<StreamInfoItem> shown = visible(list);
+            items.addAll(shown);
+            notifyItemRangeInserted(start, shown.size());
         }
 
         @NonNull
@@ -304,8 +326,14 @@ final class TvAdapters {
                     }
                 });
                 itemView.setOnLongClickListener(v -> {
-                    if (item.getUploaderUrl() != null) {
-                        TvChannelActivity.open(ctx, item.getServiceId(), item.getUploaderUrl());
+                    if (ctx instanceof android.app.Activity) {
+                        com.kamarguinho.supertube.data.BlockedChannelsUi.videoMenu(
+                                (android.app.Activity) ctx, item, () -> {
+                                    if (item.getUploaderUrl() != null) {
+                                        TvChannelActivity.open(ctx, item.getServiceId(),
+                                                item.getUploaderUrl());
+                                    }
+                                }, owner::removeBlocked);
                     }
                     return true;
                 });

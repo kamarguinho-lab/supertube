@@ -269,6 +269,8 @@ public class MainActivity extends AppCompatActivity {
                 com.kamarguinho.supertube.update.Updater.checkAndPrompt(this, false));
         ((TextView) findViewById(R.id.version_text)).setText(getString(R.string.version_label,
                 com.kamarguinho.supertube.update.Updater.currentVersion()));
+        findViewById(R.id.blocked_channels).setOnClickListener(v ->
+                com.kamarguinho.supertube.data.BlockedChannelsUi.manage(this));
         findViewById(R.id.backup_save).setOnClickListener(v ->
                 backupSaver.launch(com.kamarguinho.supertube.data.Backup.fileName()));
         findViewById(R.id.backup_restore).setOnClickListener(v ->

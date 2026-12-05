@@ -173,4 +173,12 @@
     <string name="backup_no_wifi">Connect the TV to your home Wi-Fi to make a backup.</string>
     <string name="backup_tv_info">On your phone, on the same Wi-Fi as the TV, open the browser and type:\n\n%1$s\n\nThere you can download the TV backup or send a backup to it. Keep this window open meanwhile.</string>
     <string name="close">Close</string>
+    <string name="open_channel">Open channel</string>
+    <string name="block_channel">Don\'t show channel %1$s</string>
+    <string name="channel_blocked">Channel %1$s won\'t show up anymore.</string>
+    <string name="blocked_title">Hidden channels</string>
+    <string name="blocked_empty">No hidden channels. To hide a channel, press and hold (or hold OK on the remote) on one of its videos.</string>
+    <string name="unblock_confirm">Show channel %1$s again?</string>
+    <string name="unblock">Show again</string>
+    <string name="channel_unblocked">Channel %1$s is showing again.</string>
 </resources>

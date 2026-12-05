@@ -175,4 +175,12 @@
     <string name="backup_no_wifi">Conecte a TV ao Wi-Fi da sua casa para fazer o backup.</string>
     <string name="backup_tv_info">No celular, ligado no mesmo Wi-Fi da TV, abra o navegador e digite:\n\n%1$s\n\nLá você pode baixar o backup da TV ou enviar um backup para ela. Deixe esta janela aberta enquanto isso.</string>
     <string name="close">Fechar</string>
+    <string name="open_channel">Abrir o canal</string>
+    <string name="block_channel">Não mostrar o canal %1$s</string>
+    <string name="channel_blocked">O canal %1$s não vai mais aparecer.</string>
+    <string name="blocked_title">Canais escondidos</string>
+    <string name="blocked_empty">Nenhum canal escondido. Para esconder um canal, segure o dedo (ou o botão OK do controle) em cima de um vídeo dele.</string>
+    <string name="unblock_confirm">Voltar a mostrar o canal %1$s?</string>
+    <string name="unblock">Mostrar de novo</string>
+    <string name="channel_unblocked">O canal %1$s voltou a aparecer.</string>
 </resources>
