@@ -211,6 +211,15 @@
                         app:icon="@drawable/ic_share" />
 
                     <com.google.android.material.button.MaterialButton
+                        android:id="@+id/not_recommend"
+                        style="@style/Pill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:text="@string/not_recommend"
+                        app:icon="@drawable/ic_block" />
+
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/download"
                         style="@style/Pill"
                         android:layout_width="wrap_content"

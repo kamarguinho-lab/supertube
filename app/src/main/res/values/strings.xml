@@ -184,4 +184,6 @@
     <string name="unblock">Mostrar de novo</string>
     <string name="channel_unblocked">O canal %1$s voltou a aparecer.</string>
     <string name="tv_vertical_skipped">Vídeo em pé pulado (na TV só passam vídeos 16:9)</string>
+    <string name="not_recommend">Não recomendar canal</string>
+    <string name="not_recommend_confirm">Não recomendar mais o canal %1$s? Os vídeos dele somem das listas e das recomendações. Dá para desfazer em Você → Canais escondidos.</string>
 </resources>

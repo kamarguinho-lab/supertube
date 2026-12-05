@@ -153,6 +153,13 @@ public class PlayerActivity extends AppCompatActivity {
         description.setOnClickListener(v -> toggleDescription());
         title.setOnClickListener(v -> toggleDescription());
         findViewById(R.id.share).setOnClickListener(v -> share());
+        findViewById(R.id.not_recommend).setOnClickListener(v -> {
+            final StreamInfo info = currentInfo;
+            if (info != null) {
+                com.kamarguinho.supertube.data.BlockedChannelsUi.confirmBlock(this,
+                        info.getUploaderName(), info.getUploaderUrl(), related::removeBlocked);
+            }
+        });
         findViewById(R.id.subtitles).setOnClickListener(v -> chooseSubtitle());
         findViewById(R.id.quality).setOnClickListener(v -> chooseQuality());
         findViewById(R.id.audio_dub).setOnClickListener(v -> chooseAudio());

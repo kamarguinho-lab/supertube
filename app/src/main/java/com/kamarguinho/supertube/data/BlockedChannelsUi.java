@@ -44,6 +44,28 @@ public final class BlockedChannelsUi {
                 .show();
     }
 
+    /** Botão "Não recomendar canal" do player: confirma e esconde o canal. */
+    public static void confirmBlock(final Activity a, final String channel, final String url,
+                                    final Runnable afterBlock) {
+        if (channel == null && url == null) {
+            return;
+        }
+        final String name = channel == null ? "" : channel;
+        new MaterialAlertDialogBuilder(a)
+                .setTitle(R.string.not_recommend)
+                .setMessage(a.getString(R.string.not_recommend_confirm, name))
+                .setPositiveButton(R.string.not_recommend, (d, w) -> {
+                    BlockedChannels.block(name, url);
+                    Toast.makeText(a, a.getString(R.string.channel_blocked, name),
+                            Toast.LENGTH_LONG).show();
+                    if (afterBlock != null) {
+                        afterBlock.run();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     /** Lista dos canais escondidos; tocar num deles volta a mostrar. */
     public static void manage(final Activity a) {
         final List<BlockedChannels.Channel> list = BlockedChannels.list();

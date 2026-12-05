@@ -76,6 +76,7 @@ public class TvPlayerActivity extends AppCompatActivity {
     private View actionFavorite;
     private View actionChannel;
     private View actionSubscribe;
+    private View actionBlock;
     private View actionNext;
     private View actionSubtitles;
     private View actionQuality;
@@ -400,6 +401,18 @@ public class TvPlayerActivity extends AppCompatActivity {
 
         actionFavorite.setOnClickListener(v -> toggleFavorite());
         actionSubscribe.setOnClickListener(v -> toggleSubscription());
+        actionBlock = findViewById(R.id.action_block);
+        setAction(actionBlock, R.drawable.ic_block, R.string.not_recommend);
+        TvAdapters.focusZoom(actionBlock, 1.06f);
+        actionBlock.setOnClickListener(v -> {
+            if (current != null) {
+                com.kamarguinho.supertube.data.BlockedChannelsUi.confirmBlock(this,
+                        current.getUploaderName(), current.getUploaderUrl(), () -> {
+                            hidePanel();
+                            playNext(); // sai deste canal
+                        });
+            }
+        });
         actionNext.setOnClickListener(v -> playNext());
         actionChannel.setOnClickListener(v -> {
             if (current != null && current.getUploaderUrl() != null) {
@@ -575,6 +588,7 @@ public class TvPlayerActivity extends AppCompatActivity {
         final boolean hasChannel = current != null && current.getUploaderUrl() != null;
         actionChannel.setVisibility(hasChannel ? View.VISIBLE : View.GONE);
         actionSubscribe.setVisibility(hasChannel ? View.VISIBLE : View.GONE);
+        actionBlock.setVisibility(hasChannel ? View.VISIBLE : View.GONE);
         final boolean sub = hasChannel
                 && new Subscriptions(this).isSubscribed(current.getUploaderUrl());
         setAction(actionSubscribe, sub ? R.drawable.ic_subscriptions_filled
@@ -776,7 +790,7 @@ public class TvPlayerActivity extends AppCompatActivity {
                         || (focus != null && focus.getId() == R.id.action_save)
                         || focus == actionSubscribe || focus == actionNext
                         || focus == actionSubtitles || focus == actionQuality
-                        || focus == actionAudio;
+                        || focus == actionAudio || focus == actionBlock;
                 if (k == KeyEvent.KEYCODE_DPAD_UP && onActions) {
                     hidePanel();
                     return true;
