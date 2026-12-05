@@ -20,18 +20,13 @@ public class T {
         }
     }
     public static void main(String[] a) {
-        String[][] combos = {{"pt","BR","BR"},{"en","US","US"},{"en","IE","IE"},{"en","GB","GB"},{"pt","BR","IE"},{"pt","PT","PT"}};
-        NewPipe.init(new D(), new Localization("pt", "BR"), new ContentCountry("BR"));
-        for (String[] cb : combos) {
-            NewPipe.setupLocalization(new Localization(cb[0], cb[1]), new ContentCountry(cb[2]));
-            for (String id : new String[]{"dQw4w9WgXcQ", "9bZkp7q19f0"}) {
-                String url = "https://www.youtube.com/watch?v=" + id;
-                try {
-                    StreamInfo i = StreamInfo.getInfo(url);
-                    System.out.println("OK " + String.join("-", cb) + " " + id + " videoOnly=" + i.getVideoOnlyStreams().size());
-                } catch (Throwable e) {
-                    System.out.println("FALHA " + String.join("-", cb) + " " + id + " " + e);
-                }
+        NewPipe.init(new D(), new Localization("pt", "BR"), new ContentCountry("IE"));
+        for (String id : new String[]{"dQw4w9WgXcQ", "XqZsoesa55w", "e_04ZrNroTo", "020g-0hhCAU"}) {
+            try {
+                StreamInfo i = StreamInfo.getInfo("https://www.youtube.com/watch?v=" + id);
+                System.out.println("OK " + id + " " + i.getName() + " videoOnly=" + i.getVideoOnlyStreams().size());
+            } catch (Throwable e) {
+                System.out.println("FALHA " + id + " " + e);
             }
         }
     }
