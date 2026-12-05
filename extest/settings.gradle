@@ -1,0 +1,4 @@
+rootProject.name = 'extest'
+dependencyResolutionManagement {
+    repositories { mavenCentral(); maven { url 'https://jitpack.io' } }
+}
