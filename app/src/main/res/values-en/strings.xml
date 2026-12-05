@@ -181,4 +181,5 @@
     <string name="unblock_confirm">Show channel %1$s again?</string>
     <string name="unblock">Show again</string>
     <string name="channel_unblocked">Channel %1$s is showing again.</string>
+    <string name="tv_vertical_skipped">Vertical video skipped (the TV only plays 16:9 videos)</string>
 </resources>

@@ -203,16 +203,22 @@ final class TvAdapters {
 
         /** Tira os vídeos dos canais escondidos pelo usuário. */
         static List<StreamInfoItem> visible(final List<StreamInfoItem> list) {
-            if (com.kamarguinho.supertube.data.BlockedChannels.isEmpty()) {
-                return list;
-            }
             final List<StreamInfoItem> out = new ArrayList<>();
             for (final StreamInfoItem i : list) {
-                if (!com.kamarguinho.supertube.data.BlockedChannels.isBlocked(i)) {
+                if (!com.kamarguinho.supertube.data.BlockedChannels.isBlocked(i)
+                        && !notWidescreen(i)) {
                     out.add(i);
                 }
             }
             return out;
+        }
+
+        /**
+         * Na TV só entram vídeos deitados (16:9): Shorts ficam de fora da lista.
+         * (Vídeos em pé que não são Shorts são pulados ao abrir, no player.)
+         */
+        static boolean notWidescreen(final StreamInfoItem i) {
+            return com.kamarguinho.supertube.data.Movies.isShort(i);
         }
 
         void add(final List<StreamInfoItem> list) {

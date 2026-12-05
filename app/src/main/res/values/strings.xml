@@ -183,4 +183,5 @@
     <string name="unblock_confirm">Voltar a mostrar o canal %1$s?</string>
     <string name="unblock">Mostrar de novo</string>
     <string name="channel_unblocked">O canal %1$s voltou a aparecer.</string>
+    <string name="tv_vertical_skipped">Vídeo em pé pulado (na TV só passam vídeos 16:9)</string>
 </resources>

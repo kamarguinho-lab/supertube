@@ -204,6 +204,15 @@ public class TvPlayerActivity extends AppCompatActivity {
                 }
                 progress.setVisibility(View.GONE);
                 current = (StreamInfo) r[0];
+                if (isVertical(current) && skippedVertical < 5) {
+                    // Na TV só passam vídeos 16:9: pula vídeos em pé ou quadrados
+                    skippedVertical++;
+                    Toast.makeText(TvPlayerActivity.this, R.string.tv_vertical_skipped,
+                            Toast.LENGTH_SHORT).show();
+                    playNext();
+                    return;
+                }
+                skippedVertical = 0;
                 titleView.setText(current.getName());
                 final StringBuilder sub = new StringBuilder(current.getUploaderName());
                 if (current.getViewCount() >= 0) {
@@ -292,13 +301,32 @@ public class TvPlayerActivity extends AppCompatActivity {
         }
     }
 
+    private int skippedVertical = 0;
+
+    /** O vídeo é em pé ou quase quadrado (proporção menor que 3:2)? */
+    private static boolean isVertical(final StreamInfo info) {
+        int w = 0;
+        int h = 0;
+        final java.util.List<org.schabi.newpipe.extractor.stream.VideoStream> all =
+                new java.util.ArrayList<>(info.getVideoOnlyStreams());
+        all.addAll(info.getVideoStreams());
+        for (final org.schabi.newpipe.extractor.stream.VideoStream v : all) {
+            if (v.getWidth() > 0 && v.getHeight() > 0 && v.getHeight() > h) {
+                w = v.getWidth();
+                h = v.getHeight();
+            }
+        }
+        return w > 0 && h > 0 && w < h * 1.5;
+    }
+
     private void playRelated(final StreamInfo now) {
         if (now != current) {
             return;
         }
         for (final InfoItem item : current.getRelatedItems()) {
             if (item instanceof StreamInfoItem
-                    && !com.kamarguinho.supertube.data.BlockedChannels.isBlocked(item)) {
+                    && !com.kamarguinho.supertube.data.BlockedChannels.isBlocked(item)
+                    && !TvAdapters.VideoAdapter.notWidescreen((StreamInfoItem) item)) {
                 load(item.getUrl());
                 return;
             }
