@@ -102,6 +102,30 @@ public class PlayerActivity extends AppCompatActivity {
     private MediaResolver resolver;
     private int loadToken = 0;
 
+    /** Mantém a tela acesa enquanto o vídeo toca (some ao pausar ou no modo só áudio). */
+    private final Player.Listener screenListener = new Player.Listener() {
+        @Override
+        public void onIsPlayingChanged(final boolean isPlaying) {
+            updateKeepScreenOn();
+        }
+
+        @Override
+        public void onPlaybackStateChanged(final int state) {
+            updateKeepScreenOn();
+        }
+    };
+
+    private void updateKeepScreenOn() {
+        final boolean on = player != null && !audioOnly
+                && (player.isPlaying() || (player.getPlayWhenReady()
+                && player.getPlaybackState() == Player.STATE_BUFFERING));
+        if (on) {
+            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        } else {
+            getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+    }
+
     private final Player.Listener errorListener = new Player.Listener() {
         @Override
         public void onPlaybackStateChanged(final int state) {
@@ -185,6 +209,8 @@ public class PlayerActivity extends AppCompatActivity {
 
         player = PlayerService.getPlayer(this);
         player.addListener(errorListener);
+        player.addListener(screenListener);
+        updateKeepScreenOn();
         playerBox = findViewById(R.id.player_box);
         // Controles como no YouTube: anterior, play/pausa e próximo (vídeo relacionado);
         // toque duplo nas laterais avança/volta 10 segundos
@@ -698,6 +724,7 @@ public class PlayerActivity extends AppCompatActivity {
             return;
         }
         audioOnly = !audioOnly;
+        updateKeepScreenOn();
         audioButton.setText(audioOnly ? R.string.video_mode : R.string.audio_only);
         final long position = player.getCurrentPosition();
         final StreamInfo info = currentInfo;
@@ -1030,6 +1057,7 @@ public class PlayerActivity extends AppCompatActivity {
         // O vídeo continua tocando em segundo plano pelo PlayerService
         PlaybackNav.detach(this);
         player.removeListener(errorListener);
+        player.removeListener(screenListener);
         playerView.setPlayer(null);
         super.onDestroy();
     }
