@@ -752,6 +752,10 @@ public class TvPlayerActivity extends AppCompatActivity {
                     hidePanel();
                     return true;
                 }
+            } else if (k == KeyEvent.KEYCODE_BACK) {
+                // Um toque em Voltar já sai do vídeo (antes o 1º só escondia os botões)
+                getOnBackPressedDispatcher().onBackPressed();
+                return true;
             } else if (k == KeyEvent.KEYCODE_DPAD_DOWN && current != null) {
                 showPanel();
                 return true;
