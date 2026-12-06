@@ -184,4 +184,6 @@
     <string name="tv_vertical_skipped">Vertical video skipped (the TV only plays 16:9 videos)</string>
     <string name="not_recommend">Don\'t recommend channel</string>
     <string name="not_recommend_confirm">Stop recommending channel %1$s? Its videos will disappear from lists and recommendations. You can undo it in You → Hidden channels.</string>
+    <string name="voice_search">Voice search</string>
+    <string name="no_voice">This phone has no voice search. Install or enable the Google app.</string>
 </resources>

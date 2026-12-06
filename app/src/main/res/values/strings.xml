@@ -186,4 +186,6 @@
     <string name="tv_vertical_skipped">Vídeo em pé pulado (na TV só passam vídeos 16:9)</string>
     <string name="not_recommend">Não recomendar canal</string>
     <string name="not_recommend_confirm">Não recomendar mais o canal %1$s? Os vídeos dele somem das listas e das recomendações. Dá para desfazer em Você → Canais escondidos.</string>
+    <string name="voice_search">Buscar por voz</string>
+    <string name="no_voice">Este celular não tem pesquisa por voz. Instale ou ative o app Google.</string>
 </resources>

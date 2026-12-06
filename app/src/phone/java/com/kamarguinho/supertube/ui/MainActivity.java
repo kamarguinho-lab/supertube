@@ -151,6 +151,42 @@ public class MainActivity extends AppCompatActivity {
                 }
             });
 
+    /** Busca por voz: fala e já pesquisa. */
+    private final ActivityResultLauncher<android.content.Intent> voiceLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        if (result.getResultCode() != RESULT_OK || result.getData() == null) {
+                            return;
+                        }
+                        final java.util.ArrayList<String> texts = result.getData()
+                                .getStringArrayListExtra(
+                                        android.speech.RecognizerIntent.EXTRA_RESULTS);
+                        if (texts != null && !texts.isEmpty()) {
+                            if (!searchOpen) {
+                                openSearch();
+                            }
+                            searchInput.setText(texts.get(0));
+                            searchInput.setSelection(searchInput.length());
+                            search(texts.get(0));
+                        }
+                    });
+
+    private void startVoice() {
+        final String lang = com.kamarguinho.supertube.util.Lang.english() ? "en-US" : "pt-BR";
+        try {
+            voiceLauncher.launch(new android.content.Intent(
+                    android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                            android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, lang)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT,
+                            getString(R.string.tv_voice)));
+        } catch (final android.content.ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.no_voice, Toast.LENGTH_LONG).show();
+        }
+    }
+
     /** Backup: salvar e restaurar o arquivo SuperTube-backup.json. */
     private final ActivityResultLauncher<String> backupSaver =
             registerForActivityResult(new ActivityResultContracts.CreateDocument(
@@ -287,6 +323,8 @@ public class MainActivity extends AppCompatActivity {
         brandBar = findViewById(R.id.brand_bar);
         chipsScroll = findViewById(R.id.chips_scroll);
         findViewById(R.id.open_search).setOnClickListener(v -> openSearch());
+        findViewById(R.id.voice_top).setOnClickListener(v -> startVoice());
+        findViewById(R.id.voice_search).setOnClickListener(v -> startVoice());
         findViewById(R.id.close_search).setOnClickListener(v -> closeSearch());
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
