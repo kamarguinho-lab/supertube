@@ -227,6 +227,7 @@ public class PlayerActivity extends AppCompatActivity {
         seekHelper = new SeekHelper(player, findViewById(R.id.seek_left),
                 findViewById(R.id.seek_right));
         setupGestures();
+        setupMoreVideos();
         playerView.setShowSubtitleButton(false);
         Subtitles.applyStyle(playerView.getSubtitleView(), 1f);
         playerView.setFullscreenButtonClickListener(isFullscreen -> setRequestedOrientation(
@@ -458,6 +459,95 @@ public class PlayerActivity extends AppCompatActivity {
         });
     }
 
+    // ---------- "Mais vídeos" na tela cheia (celular deitado) ----------
+
+    private View morePanel;
+    private View moreHint;
+    private CardAdapter moreAdapter;
+    private androidx.activity.OnBackPressedCallback moreBack;
+
+    private boolean isLandscape() {
+        return getResources().getConfiguration().orientation
+                == Configuration.ORIENTATION_LANDSCAPE;
+    }
+
+    private void setupMoreVideos() {
+        morePanel = findViewById(R.id.more_panel);
+        moreHint = findViewById(R.id.more_hint);
+        ((TextView) moreHint).setText("▲  " + getString(R.string.more_videos));
+        moreHint.setOnClickListener(v -> showMore());
+        final RecyclerView list = findViewById(R.id.more_list);
+        final LinearLayoutManager lm =
+                new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
+        list.setLayoutManager(lm);
+        moreAdapter = new CardAdapter(item -> {
+            hideMore();
+            open(this, item.getUrl());
+        });
+        list.setAdapter(moreAdapter);
+        list.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull final RecyclerView rv, final int dx, final int dy) {
+                if (lm.findLastVisibleItemPosition() >= moreAdapter.getItemCount() - 4) {
+                    loadMoreRelated(); // sem fim, como no YouTube
+                }
+            }
+        });
+        // Acompanha a lista de relacionados (a mesma da tela em pé)
+        related.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
+            @Override
+            public void onChanged() {
+                if (morePanel.getVisibility() == View.VISIBLE) {
+                    moreAdapter.set(related.streams());
+                }
+            }
+
+            @Override
+            public void onItemRangeInserted(final int start, final int count) {
+                onChanged();
+            }
+        });
+        moreBack = new androidx.activity.OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                hideMore();
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, moreBack);
+        // Botão "Mais vídeos" aparece junto com os controles, só deitado
+        playerView.setControllerVisibilityListener(
+                (com.google.android.exoplayer2.ui.StyledPlayerView.ControllerVisibilityListener)
+                        visibility -> moreHint.setVisibility(visibility == View.VISIBLE
+                                && isLandscape() && morePanel.getVisibility() != View.VISIBLE
+                                ? View.VISIBLE : View.GONE));
+    }
+
+    private void showMore() {
+        if (!isLandscape()) {
+            return;
+        }
+        moreAdapter.set(related.streams());
+        morePanel.setVisibility(View.VISIBLE);
+        moreHint.setVisibility(View.GONE);
+        playerView.hideController();
+        moreBack.setEnabled(true);
+        if (related.streams().size() < 6) {
+            loadMoreRelated();
+        }
+    }
+
+    private void hideMore() {
+        if (morePanel != null) {
+            morePanel.setVisibility(View.GONE);
+        }
+        if (moreHint != null) {
+            moreHint.setVisibility(View.GONE);
+        }
+        if (moreBack != null) {
+            moreBack.setEnabled(false);
+        }
+    }
+
     private void setupGestures() {
         final android.view.GestureDetector detector = new android.view.GestureDetector(this,
                 new android.view.GestureDetector.SimpleOnGestureListener() {
@@ -467,8 +557,28 @@ public class PlayerActivity extends AppCompatActivity {
                     }
 
                     @Override
+                    public boolean onFling(final android.view.MotionEvent e1,
+                                           @NonNull final android.view.MotionEvent e2,
+                                           final float vx, final float vy) {
+                        // Deitado: arrastar para cima mostra mais vídeos; para baixo esconde
+                        if (!isLandscape() || Math.abs(vy) < Math.abs(vx) || Math.abs(vy) < 600) {
+                            return false;
+                        }
+                        if (vy < 0) {
+                            showMore();
+                        } else {
+                            hideMore();
+                        }
+                        return true;
+                    }
+
+                    @Override
                     public boolean onSingleTapConfirmed(
                             @NonNull final android.view.MotionEvent e) {
+                        if (morePanel != null && morePanel.getVisibility() == View.VISIBLE) {
+                            hideMore();
+                            return true;
+                        }
                         if (playerView.isControllerFullyVisible()) {
                             playerView.hideController();
                         } else {
@@ -1019,6 +1129,9 @@ public class PlayerActivity extends AppCompatActivity {
 
     private void applyOrientation(final int orientation) {
         final boolean landscape = orientation == Configuration.ORIENTATION_LANDSCAPE;
+        if (!landscape) {
+            hideMore();
+        }
         final WindowInsetsControllerCompat insets =
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         final ViewGroup.LayoutParams lp = playerBox.getLayoutParams();

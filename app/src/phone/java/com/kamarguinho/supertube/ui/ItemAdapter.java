@@ -84,6 +84,17 @@ public class ItemAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
     }
 
+    /** Só os vídeos da lista (para a fileira "Mais vídeos" da tela cheia). */
+    public List<StreamInfoItem> streams() {
+        final List<StreamInfoItem> out = new ArrayList<>();
+        for (final InfoItem i : items) {
+            if (i instanceof StreamInfoItem) {
+                out.add((StreamInfoItem) i);
+            }
+        }
+        return out;
+    }
+
     /** Tira da tela os vídeos dos canais que acabaram de ser escondidos. */
     public void removeBlocked() {
         final java.util.Iterator<InfoItem> it = items.iterator();
