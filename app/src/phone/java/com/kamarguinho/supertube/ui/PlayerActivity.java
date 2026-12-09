@@ -227,6 +227,7 @@ public class PlayerActivity extends AppCompatActivity {
         seekHelper = new SeekHelper(player, findViewById(R.id.seek_left),
                 findViewById(R.id.seek_right));
         setupGestures();
+        setupLandscapeActions();
         setupMoreVideos();
         playerView.setShowSubtitleButton(false);
         Subtitles.applyStyle(playerView.getSubtitleView(), 1f);
@@ -517,9 +518,58 @@ public class PlayerActivity extends AppCompatActivity {
         // Botão "Mais vídeos" aparece junto com os controles, só deitado
         playerView.setControllerVisibilityListener(
                 (com.google.android.exoplayer2.ui.StyledPlayerView.ControllerVisibilityListener)
-                        visibility -> moreHint.setVisibility(visibility == View.VISIBLE
-                                && isLandscape() && morePanel.getVisibility() != View.VISIBLE
-                                ? View.VISIBLE : View.GONE));
+                        visibility -> {
+                            final int v = visibility == View.VISIBLE && isLandscape()
+                                    && morePanel.getVisibility() != View.VISIBLE
+                                    ? View.VISIBLE : View.GONE;
+                            moreHint.setVisibility(v);
+                            landActions.setVisibility(v);
+                            updateLandLike();
+                        });
+    }
+
+    private View landActions;
+    private android.widget.ImageButton landLike;
+
+    /** Ícones da tela cheia: gostei (salva nos favoritos), não gostei, salvar, compartilhar, mais. */
+    private void setupLandscapeActions() {
+        landActions = findViewById(R.id.land_actions);
+        landLike = findViewById(R.id.land_like);
+        landLike.setOnClickListener(v -> {
+            final StreamInfo info = currentInfo;
+            if (info == null) {
+                return;
+            }
+            final boolean wasFav = favorites.contains(info.getUrl());
+            toggleFavorite();
+            Toast.makeText(this, wasFav ? R.string.like_removed : R.string.liked_saved,
+                    Toast.LENGTH_SHORT).show();
+        });
+        findViewById(R.id.land_dislike).setOnClickListener(v ->
+                findViewById(R.id.not_recommend).performClick());
+        findViewById(R.id.land_save).setOnClickListener(v ->
+                findViewById(R.id.save_playlist).performClick());
+        findViewById(R.id.land_share).setOnClickListener(v -> share());
+        findViewById(R.id.land_more).setOnClickListener(v -> {
+            final int[] ids = {R.id.quality, R.id.subtitles, R.id.audio_dub, R.id.audio_only,
+                    R.id.download};
+            final String[] labels = {getString(R.string.quality), getString(R.string.subtitles),
+                    getString(R.string.audio_dub), getString(R.string.audio_only),
+                    getString(R.string.download)};
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.more_options)
+                    .setItems(labels, (d, which) -> findViewById(ids[which]).performClick())
+                    .show();
+        });
+    }
+
+    private void updateLandLike() {
+        if (landLike == null) {
+            return;
+        }
+        final StreamInfo info = currentInfo;
+        final boolean fav = info != null && favorites.contains(info.getUrl());
+        landLike.setImageResource(fav ? R.drawable.ic_thumb_up_filled : R.drawable.ic_thumb_up);
     }
 
     private void showMore() {
@@ -529,6 +579,9 @@ public class PlayerActivity extends AppCompatActivity {
         moreAdapter.set(related.streams());
         morePanel.setVisibility(View.VISIBLE);
         moreHint.setVisibility(View.GONE);
+        if (landActions != null) {
+            landActions.setVisibility(View.GONE);
+        }
         playerView.hideController();
         moreBack.setEnabled(true);
         if (related.streams().size() < 6) {
@@ -542,6 +595,9 @@ public class PlayerActivity extends AppCompatActivity {
         }
         if (moreHint != null) {
             moreHint.setVisibility(View.GONE);
+        }
+        if (landActions != null) {
+            landActions.setVisibility(View.GONE);
         }
         if (moreBack != null) {
             moreBack.setEnabled(false);
@@ -1017,6 +1073,7 @@ public class PlayerActivity extends AppCompatActivity {
         favoriteButton.setText(fav ? R.string.favorited : R.string.favorite);
         favoriteButton.setIconResource(fav ? R.drawable.ic_favorite_filled
                 : R.drawable.ic_favorite_outline);
+        updateLandLike();
     }
 
     // ---------- Inscrição ----------

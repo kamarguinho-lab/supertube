@@ -187,4 +187,9 @@
     <string name="voice_search">Voice search</string>
     <string name="no_voice">This phone has no voice search. Install or enable the Google app.</string>
     <string name="more_videos">More videos</string>
+    <string name="like">Like</string>
+    <string name="liked_saved">Liked! Video saved to Favorites.</string>
+    <string name="like_removed">Removed from Favorites.</string>
+    <string name="more_options">More options</string>
+    <string name="save_to_playlist_cd">Save to playlist</string>
 </resources>
