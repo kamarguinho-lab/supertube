@@ -475,7 +475,6 @@ public class PlayerActivity extends AppCompatActivity {
     private void setupMoreVideos() {
         morePanel = findViewById(R.id.more_panel);
         moreHint = findViewById(R.id.more_hint);
-        ((TextView) moreHint).setText("▲  " + getString(R.string.more_videos));
         moreHint.setOnClickListener(v -> showMore());
         final RecyclerView list = findViewById(R.id.more_list);
         final LinearLayoutManager lm =
@@ -524,16 +523,24 @@ public class PlayerActivity extends AppCompatActivity {
                                     ? View.VISIBLE : View.GONE;
                             moreHint.setVisibility(v);
                             landActions.setVisibility(v);
+                            landTop.setVisibility(v);
+                            if (v == View.VISIBLE) {
+                                updateLandInfo();
+                            }
                             updateLandLike();
                         });
     }
 
     private View landActions;
+    private View landTop;
     private android.widget.ImageButton landLike;
 
     /** Ícones da tela cheia: gostei (salva nos favoritos), não gostei, salvar, compartilhar, mais. */
     private void setupLandscapeActions() {
         landActions = findViewById(R.id.land_actions);
+        landTop = findViewById(R.id.land_top);
+        findViewById(R.id.land_cc).setOnClickListener(v -> chooseSubtitle());
+        findViewById(R.id.land_settings).setOnClickListener(v -> chooseQuality());
         landLike = findViewById(R.id.land_like);
         landLike.setOnClickListener(v -> {
             final StreamInfo info = currentInfo;
@@ -563,6 +570,24 @@ public class PlayerActivity extends AppCompatActivity {
         });
     }
 
+    /** Título, canal e a miniatura do próximo vídeo no botão "Mais vídeos". */
+    private void updateLandInfo() {
+        final StreamInfo info = currentInfo;
+        if (info != null) {
+            ((TextView) findViewById(R.id.land_title)).setText(info.getName());
+            ((TextView) findViewById(R.id.land_channel)).setText(info.getUploaderName());
+        }
+        final java.util.List<org.schabi.newpipe.extractor.stream.StreamInfoItem> next =
+                related.streams();
+        final android.widget.ImageView thumb = findViewById(R.id.more_hint_thumb);
+        if (next.isEmpty()) {
+            thumb.setVisibility(View.GONE);
+        } else {
+            thumb.setVisibility(View.VISIBLE);
+            Glide.with(this).load(Images.best(next.get(0).getThumbnails())).into(thumb);
+        }
+    }
+
     private void updateLandLike() {
         if (landLike == null) {
             return;
@@ -582,6 +607,9 @@ public class PlayerActivity extends AppCompatActivity {
         if (landActions != null) {
             landActions.setVisibility(View.GONE);
         }
+        if (landTop != null) {
+            landTop.setVisibility(View.GONE);
+        }
         playerView.hideController();
         moreBack.setEnabled(true);
         if (related.streams().size() < 6) {
@@ -598,6 +626,9 @@ public class PlayerActivity extends AppCompatActivity {
         }
         if (landActions != null) {
             landActions.setVisibility(View.GONE);
+        }
+        if (landTop != null) {
+            landTop.setVisibility(View.GONE);
         }
         if (moreBack != null) {
             moreBack.setEnabled(false);
