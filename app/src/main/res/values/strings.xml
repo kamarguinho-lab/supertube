@@ -196,4 +196,9 @@
     <string name="save_to_playlist_cd">Salvar na playlist</string>
     <string name="from_channel">Do canal %1$s</string>
     <string name="all">Todos</string>
+    <string name="downloads_title">Baixados</string>
+    <string name="downloads_empty">Nada baixado ainda. No vídeo, toque em Baixar e escolha MP3, 720p ou 1080p. Os arquivos aparecem aqui e tocam sem internet.</string>
+    <string name="download_missing">Esse arquivo não está mais no celular (foi apagado ou movido).</string>
+    <string name="download_delete">Apagar do celular</string>
+    <string name="download_delete_confirm">Apagar \"%1$s\" do celular?</string>
 </resources>

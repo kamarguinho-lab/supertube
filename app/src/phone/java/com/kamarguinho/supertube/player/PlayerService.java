@@ -52,6 +52,11 @@ public class PlayerService extends Service {
     private boolean foreground = false;
 
     /** Um único player para o app inteiro: a tela e o serviço usam o mesmo. */
+    /** O player online, se já existir (sem criar um novo). */
+    public static synchronized ExoPlayer peekPlayer() {
+        return player;
+    }
+
     public static synchronized ExoPlayer getPlayer(final Context context) {
         if (player == null) {
             player = new ExoPlayer.Builder(context.getApplicationContext(),

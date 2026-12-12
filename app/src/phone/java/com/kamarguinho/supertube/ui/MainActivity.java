@@ -271,6 +271,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.google_login).setOnClickListener(v -> googleLogin());
         historyHeader = findViewById(R.id.history_header);
         findViewById(R.id.open_history).setOnClickListener(v -> showHistory());
+        findViewById(R.id.open_downloads).setOnClickListener(v -> DownloadsActivity.open(this));
         findViewById(R.id.open_playlists).setOnClickListener(v -> showPlaylists());
         setupAccount();
         findViewById(R.id.open_favorites).setOnClickListener(v ->

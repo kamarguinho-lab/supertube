@@ -208,6 +208,9 @@ public class DownloadService extends Service {
             }
             final String suffix = job.kind == MP3 ? "" : " (" + job.kind + "p)";
             final Uri uri = save(result, safeName(title) + suffix + "." + ext, mime);
+            DownloadedStore.add(this, title, job.info.getUploaderName(), uri, mime,
+                    com.kamarguinho.supertube.util.Images.best(job.info.getThumbnails()),
+                    job.kind == MP3 ? "MP3" : job.kind + "p");
             done(job, title, uri, mime);
         } catch (final Throwable e) {
             failed(job, title, e);

@@ -230,6 +230,18 @@
                     app:icon="@drawable/ic_history" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/open_downloads"
+                    style="@style/Pill"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="8dp"
+                    android:gravity="start|center_vertical"
+                    android:text="@string/downloads_title"
+                    android:textSize="16sp"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_download" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/open_playlists"
                     style="@style/Pill"
                     android:layout_width="match_parent"

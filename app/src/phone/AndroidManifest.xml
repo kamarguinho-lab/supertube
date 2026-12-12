@@ -57,6 +57,15 @@
             android:name=".ui.PlaylistActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.DownloadsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.OfflinePlayerActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:exported="false" />
+
         <service
             android:name=".player.PlayerService"
             android:exported="false"
