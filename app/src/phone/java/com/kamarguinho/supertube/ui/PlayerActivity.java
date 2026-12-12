@@ -789,11 +789,11 @@ public class PlayerActivity extends AppCompatActivity {
                         return true;
                     }
                 });
+        // Sem performClick(): no StyledPlayerView ele mostra/esconde os controles, e junto
+        // com o toque simples abaixo os controles apareciam e sumiam na mesma hora.
+        playerView.setControllerShowTimeoutMs(5000);
         playerView.setOnTouchListener((v, event) -> {
             detector.onTouchEvent(event);
-            if (event.getAction() == android.view.MotionEvent.ACTION_UP) {
-                v.performClick();
-            }
             return true;
         });
     }
