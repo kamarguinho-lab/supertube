@@ -199,4 +199,6 @@
     <string name="download_missing">This file is no longer on the phone (deleted or moved).</string>
     <string name="download_delete">Delete from phone</string>
     <string name="download_delete_confirm">Delete \"%1$s\" from the phone?</string>
+    <string name="download_progress_row">Downloading… %1$s%%</string>
+    <string name="download_in_progress">Still downloading, please wait.</string>
 </resources>

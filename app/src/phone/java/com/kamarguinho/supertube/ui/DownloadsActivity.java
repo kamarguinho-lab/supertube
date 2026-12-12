@@ -54,9 +54,16 @@ public class DownloadsActivity extends AppCompatActivity {
             public void onBindViewHolder(@NonNull final Holder h, final int pos) {
                 final DownloadedStore.Item it = items.get(pos);
                 h.title.setText(it.title);
-                h.subtitle.setText(it.channel + " · "
-                        + DateFormat.getMediumDateFormat(DownloadsActivity.this)
-                        .format(it.time));
+                if (it.uri.startsWith("progress:")) {
+                    h.subtitle.setText(getString(R.string.download_progress_row, it.channel));
+                } else if (it.channel.isEmpty()) {
+                    h.subtitle.setText(DateFormat.getMediumDateFormat(DownloadsActivity.this)
+                            .format(it.time));
+                } else {
+                    h.subtitle.setText(it.channel + " · "
+                            + DateFormat.getMediumDateFormat(DownloadsActivity.this)
+                            .format(it.time));
+                }
                 h.kind.setText(it.kind);
                 if (it.thumb != null && !it.thumb.isEmpty()) {
                     Glide.with(h.thumb).load(it.thumb).into(h.thumb);
@@ -65,7 +72,9 @@ public class DownloadsActivity extends AppCompatActivity {
                 }
                 h.itemView.setOnClickListener(v -> play(it));
                 h.itemView.setOnLongClickListener(v -> {
-                    menu(it);
+                    if (!it.uri.startsWith("progress:")) {
+                        menu(it);
+                    }
                     return true;
                 });
             }
@@ -81,17 +90,57 @@ public class DownloadsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        reload();
+        lastSignature = "";
+        handler.removeCallbacks(ticker);
+        handler.post(ticker);
+    }
+
+    private final android.os.Handler handler =
+            new android.os.Handler(android.os.Looper.getMainLooper());
+    private String lastSignature = "";
+
+    /** Enquanto a tela está aberta, confere a cada 1 s se algo terminou ou avançou. */
+    private final Runnable ticker = new Runnable() {
+        @Override
+        public void run() {
+            reload();
+            handler.postDelayed(this, 1000);
+        }
+    };
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        handler.removeCallbacks(ticker);
     }
 
     private void reload() {
+        final List<DownloadedStore.Item> fresh = new ArrayList<>();
+        // Em andamento primeiro
+        for (final String[] a : com.kamarguinho.supertube.download.DownloadService.ACTIVE
+                .values()) {
+            fresh.add(DownloadedStore.progressItem(a[0], a[2], a[1]));
+        }
+        fresh.addAll(DownloadedStore.listWithFolder(this));
+        final StringBuilder sig = new StringBuilder();
+        for (final DownloadedStore.Item i : fresh) {
+            sig.append(i.uri).append('|').append(i.kind).append(';');
+        }
+        if (sig.toString().equals(lastSignature)) {
+            return; // nada mudou
+        }
+        lastSignature = sig.toString();
         items.clear();
-        items.addAll(DownloadedStore.list(this));
+        items.addAll(fresh);
         adapter.notifyDataSetChanged();
         findViewById(R.id.empty).setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
     }
 
     private void play(final DownloadedStore.Item it) {
+        if (it.uri.startsWith("progress:")) {
+            Toast.makeText(this, R.string.download_in_progress, Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (!DownloadedStore.exists(this, it)) {
             Toast.makeText(this, R.string.download_missing, Toast.LENGTH_LONG).show();
             DownloadedStore.remove(this, it);

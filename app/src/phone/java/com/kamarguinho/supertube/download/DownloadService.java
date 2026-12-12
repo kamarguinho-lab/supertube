@@ -157,7 +157,13 @@ public class DownloadService extends Service {
 
     // ---------- Trabalho ----------
 
+    /** Downloads em andamento (título → porcentagem), para a tela "Baixados". */
+    public static final java.util.Map<Integer, String[]> ACTIVE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
     private void run(final Job job) {
+        ACTIVE.put(job.id, new String[]{job.info.getName(), "0",
+                job.kind == MP3 ? "MP3" : job.kind + "p"});
         final String title = job.info.getName();
         final File dir = new File(getCacheDir(), "dl" + job.id);
         dir.mkdirs();
@@ -216,6 +222,7 @@ public class DownloadService extends Service {
             failed(job, title, e);
         } finally {
             deleteAll(dir);
+            ACTIVE.remove(job.id);
         }
     }
 
@@ -568,6 +575,10 @@ public class DownloadService extends Service {
     }
 
     private void notify(final Job job, final String text, final int pct) {
+        final String[] a = ACTIVE.get(job.id);
+        if (a != null) {
+            a[1] = String.valueOf(pct);
+        }
         final String kind = job.kind == MP3 ? "MP3" : job.kind + "p";
         nm.notify(FOREGROUND_ID, progress(kind + " · " + pct + "%", text, pct));
     }

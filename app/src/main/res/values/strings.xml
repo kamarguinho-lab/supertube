@@ -201,4 +201,6 @@
     <string name="download_missing">Esse arquivo não está mais no celular (foi apagado ou movido).</string>
     <string name="download_delete">Apagar do celular</string>
     <string name="download_delete_confirm">Apagar \"%1$s\" do celular?</string>
+    <string name="download_progress_row">Baixando… %1$s%%</string>
+    <string name="download_in_progress">Ainda baixando, aguarde terminar.</string>
 </resources>

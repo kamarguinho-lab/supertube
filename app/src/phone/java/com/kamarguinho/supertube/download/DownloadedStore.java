@@ -98,6 +98,76 @@ public final class DownloadedStore {
         prefs(c).edit().putString(KEY, a.toString()).apply();
     }
 
+    /**
+     * Também mostra arquivos da pasta Downloads/SuperTube que não estão na lista
+     * (por exemplo, baixados por versões antigas do app).
+     */
+    public static synchronized List<Item> listWithFolder(final Context c) {
+        final List<Item> out = list(c);
+        final java.util.Set<String> known = new java.util.HashSet<>();
+        for (final Item i : out) {
+            known.add(i.uri);
+        }
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                final Uri col = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+                try (android.database.Cursor cur = c.getContentResolver().query(col,
+                        new String[]{android.provider.MediaStore.MediaColumns._ID,
+                                android.provider.MediaStore.MediaColumns.DISPLAY_NAME,
+                                android.provider.MediaStore.MediaColumns.MIME_TYPE,
+                                android.provider.MediaStore.MediaColumns.DATE_ADDED},
+                        android.provider.MediaStore.MediaColumns.RELATIVE_PATH + " LIKE ?",
+                        new String[]{"%SuperTube%"},
+                        android.provider.MediaStore.MediaColumns.DATE_ADDED + " DESC")) {
+                    while (cur != null && cur.moveToNext()) {
+                        final Uri u = android.content.ContentUris.withAppendedId(col,
+                                cur.getLong(0));
+                        if (known.add(u.toString())) {
+                            out.add(fromFile(cur.getString(1), u, cur.getString(2),
+                                    cur.getLong(3) * 1000L));
+                        }
+                    }
+                }
+            } else {
+                final java.io.File dir = new java.io.File(
+                        android.os.Environment.getExternalStoragePublicDirectory(
+                                android.os.Environment.DIRECTORY_DOWNLOADS), "SuperTube");
+                final java.io.File[] files = dir.listFiles();
+                if (files != null) {
+                    for (final java.io.File f : files) {
+                        final Uri u = androidx.core.content.FileProvider.getUriForFile(c,
+                                c.getPackageName() + ".files", f);
+                        if (known.add(u.toString())) {
+                            final String n = f.getName().toLowerCase();
+                            out.add(fromFile(f.getName(), u,
+                                    n.endsWith(".mp3") ? "audio/mpeg" : "video/mp4",
+                                    f.lastModified()));
+                        }
+                    }
+                }
+            }
+        } catch (final Exception ignored) {
+            // sem acesso à pasta: mostra só a lista do app
+        }
+        return out;
+    }
+
+    /** Linha de "baixando…" (channel guarda a porcentagem). */
+    public static Item progressItem(final String title, final String kind, final String pct) {
+        return new Item(title, pct, "progress:" + title + ":" + pct, "", null, kind, 0);
+    }
+
+    private static Item fromFile(final String name, final Uri uri, final String mime,
+                                 final long time) {
+        String title = name == null ? "" : name;
+        final int dot = title.lastIndexOf('.');
+        if (dot > 0) {
+            title = title.substring(0, dot);
+        }
+        final boolean audio = mime != null && mime.startsWith("audio/");
+        return new Item(title, "", uri.toString(), mime, null, audio ? "MP3" : "MP4", time);
+    }
+
     /** O arquivo ainda existe no aparelho? */
     public static boolean exists(final Context c, final Item item) {
         try (android.os.ParcelFileDescriptor fd = c.getContentResolver()
