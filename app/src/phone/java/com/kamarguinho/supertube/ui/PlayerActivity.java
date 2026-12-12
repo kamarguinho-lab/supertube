@@ -480,6 +480,7 @@ public class PlayerActivity extends AppCompatActivity {
         final LinearLayoutManager lm =
                 new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
         list.setLayoutManager(lm);
+        findViewById(R.id.more_close).setOnClickListener(v -> hideMore());
         moreAdapter = new CardAdapter(item -> {
             hideMore();
             open(this, item.getUrl());
@@ -489,7 +490,11 @@ public class PlayerActivity extends AppCompatActivity {
             @Override
             public void onScrolled(@NonNull final RecyclerView rv, final int dx, final int dy) {
                 if (lm.findLastVisibleItemPosition() >= moreAdapter.getItemCount() - 4) {
-                    loadMoreRelated(); // sem fim, como no YouTube
+                    if (moreSource == 0) {
+                        loadMoreRelated(); // sem fim, como no YouTube
+                    } else {
+                        loadMoreChannel();
+                    }
                 }
             }
         });
@@ -497,7 +502,7 @@ public class PlayerActivity extends AppCompatActivity {
         related.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
             @Override
             public void onChanged() {
-                if (morePanel.getVisibility() == View.VISIBLE) {
+                if (morePanel.getVisibility() == View.VISIBLE && moreSource == 0) {
                     moreAdapter.set(related.streams());
                 }
             }
@@ -597,10 +602,99 @@ public class PlayerActivity extends AppCompatActivity {
         landLike.setImageResource(fav ? R.drawable.ic_thumb_up_filled : R.drawable.ic_thumb_up);
     }
 
+    /** 0 = todos (relacionados), 1 = do canal. */
+    private int moreSource = 0;
+    private String channelFor;
+    private com.kamarguinho.supertube.data.Pagers.Pager channelPager;
+    private final java.util.List<org.schabi.newpipe.extractor.stream.StreamInfoItem>
+            channelItems = new java.util.ArrayList<>();
+    private boolean channelLoading = false;
+
+    /** Abas do painel: "Todos" e "Do canal X", como no YouTube. */
+    private void fillMoreChips() {
+        final com.google.android.material.chip.ChipGroup group = findViewById(R.id.more_chips);
+        group.removeAllViews();
+        final StreamInfo info = currentInfo;
+        final String[] labels = info != null && info.getUploaderUrl() != null
+                ? new String[]{getString(R.string.all), getString(R.string.from_channel,
+                info.getUploaderName())}
+                : new String[]{getString(R.string.all)};
+        for (int i = 0; i < labels.length; i++) {
+            final com.google.android.material.chip.Chip chip =
+                    (com.google.android.material.chip.Chip) getLayoutInflater()
+                            .inflate(R.layout.chip_category, group, false);
+            chip.setText(labels[i]);
+            chip.setId(View.generateViewId());
+            final int source = i;
+            chip.setChecked(i == moreSource);
+            chip.setOnClickListener(v -> selectMoreSource(source));
+            group.addView(chip);
+        }
+    }
+
+    private void selectMoreSource(final int source) {
+        moreSource = source;
+        if (source == 0) {
+            moreAdapter.set(related.streams());
+            return;
+        }
+        final StreamInfo info = currentInfo;
+        if (info == null || info.getUploaderUrl() == null) {
+            return;
+        }
+        if (!info.getUploaderUrl().equals(channelFor)) {
+            channelFor = info.getUploaderUrl();
+            channelPager = new com.kamarguinho.supertube.data.Pagers.ChannelUrlPager(
+                    info.getServiceId(), info.getUploaderUrl());
+            channelItems.clear();
+            channelLoading = false;
+        }
+        moreAdapter.set(channelItems);
+        if (channelItems.size() < 6) {
+            loadMoreChannel();
+        }
+    }
+
+    private void loadMoreChannel() {
+        final com.kamarguinho.supertube.data.Pagers.Pager p = channelPager;
+        if (p == null || channelLoading || !p.hasMore()) {
+            return;
+        }
+        channelLoading = true;
+        Bg.run(p::next, new Bg.Callback<List<org.schabi.newpipe.extractor.stream.StreamInfoItem>>() {
+            @Override
+            public void onResult(
+                    final List<org.schabi.newpipe.extractor.stream.StreamInfoItem> items) {
+                if (p != channelPager) {
+                    return;
+                }
+                channelLoading = false;
+                final StreamInfo now = currentInfo;
+                for (final org.schabi.newpipe.extractor.stream.StreamInfoItem i : items) {
+                    if (now == null || !i.getUrl().equals(now.getUrl())) {
+                        channelItems.add(i);
+                    }
+                }
+                if (moreSource == 1) {
+                    moreAdapter.set(channelItems);
+                }
+            }
+
+            @Override
+            public void onError(final Throwable e) {
+                if (p == channelPager) {
+                    channelLoading = false;
+                }
+            }
+        });
+    }
+
     private void showMore() {
         if (!isLandscape()) {
             return;
         }
+        moreSource = 0;
+        fillMoreChips();
         moreAdapter.set(related.streams());
         morePanel.setVisibility(View.VISIBLE);
         moreHint.setVisibility(View.GONE);
@@ -651,10 +745,15 @@ public class PlayerActivity extends AppCompatActivity {
                         if (!isLandscape() || Math.abs(vy) < Math.abs(vx) || Math.abs(vy) < 600) {
                             return false;
                         }
-                        if (vy < 0) {
+                        // Para baixo abre o painel no topo; para cima fecha (ou abre, se fechado)
+                        final boolean open = morePanel != null
+                                && morePanel.getVisibility() == View.VISIBLE;
+                        if (vy > 0) {
                             showMore();
-                        } else {
+                        } else if (open) {
                             hideMore();
+                        } else {
+                            showMore();
                         }
                         return true;
                     }

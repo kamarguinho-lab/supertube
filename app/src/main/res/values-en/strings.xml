@@ -192,4 +192,6 @@
     <string name="like_removed">Removed from Favorites.</string>
     <string name="more_options">More options</string>
     <string name="save_to_playlist_cd">Save to playlist</string>
+    <string name="from_channel">From %1$s</string>
+    <string name="all">All</string>
 </resources>

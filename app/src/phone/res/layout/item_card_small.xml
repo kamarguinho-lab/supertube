@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Cartão pequeno dos "Mais vídeos" na tela cheia (celular deitado) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="176dp"
+    android:layout_width="220dp"
     android:layout_height="wrap_content"
     android:layout_marginEnd="10dp"
     android:background="?attr/selectableItemBackground"
     android:orientation="vertical">
 
     <FrameLayout
-        android:layout_width="176dp"
-        android:layout_height="99dp">
+        android:layout_width="220dp"
+        android:layout_height="124dp">
 
         <ImageView
             android:id="@+id/thumb"
