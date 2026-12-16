@@ -82,6 +82,7 @@ public class MainActivity extends AppCompatActivity {
 
     /** Categorias da tela inicial (nome mostrado, texto pesquisado). */
     private static final String[][] CATEGORIES = {
+            {"Para você", com.kamarguinho.supertube.data.ForYou.QUERY},
             {"Em alta", Trending.QUERY},
             {"Música", Series.MUSIC},
             {"Jogos", "games gameplay"},
@@ -477,6 +478,25 @@ public class MainActivity extends AppCompatActivity {
                 Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this,
                     new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
+    }
+
+    private long stoppedAt = 0;
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        stoppedAt = System.currentTimeMillis();
+    }
+
+    /** Voltou ao app depois de um tempo: o "Para você" traz vídeos novos. */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        if (stoppedAt > 0 && System.currentTimeMillis() - stoppedAt > 10 * 60 * 1000L
+                && com.kamarguinho.supertube.data.ForYou.QUERY.equals(lastChipQuery)
+                && !(feedMode || favMode || accountMode || historyMode)) {
+            search(lastChipQuery);
         }
     }
 

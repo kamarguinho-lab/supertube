@@ -23,6 +23,7 @@ public class App extends Application {
         final Locale locale = Locale.getDefault();
         final String country = locale.getCountry().isEmpty() ? "IE" : locale.getCountry();
         com.kamarguinho.supertube.data.BlockedChannels.init(this);
+        com.kamarguinho.supertube.data.ForYou.init(this);
         NewPipe.init(DownloaderImpl.getInstance(),
                 Localization.fromLocale(locale),
                 new ContentCountry(country));

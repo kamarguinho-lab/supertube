@@ -64,6 +64,7 @@ public class TvMainActivity extends AppCompatActivity {
 
     /** Categorias da tela inicial (nome, texto pesquisado). "Tudo" mostra as fileiras. */
     private static final String[][] CATEGORIES = {
+            {"Para você", com.kamarguinho.supertube.data.ForYou.QUERY},
             {"Em alta", Trending.QUERY},
             {"Tudo", null},
             {"Música", com.kamarguinho.supertube.data.Series.MUSIC},
@@ -82,6 +83,7 @@ public class TvMainActivity extends AppCompatActivity {
 
     /** Fileiras do "Tudo" (título, texto pesquisado). */
     private static final String[][] HOME_ROWS = {
+            {"Para você", com.kamarguinho.supertube.data.ForYou.QUERY},
             {"Em alta", Trending.QUERY},
             {"Música", "música"},
             {"Ao vivo", "ao vivo agora"},

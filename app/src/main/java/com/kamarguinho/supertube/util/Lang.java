@@ -123,6 +123,7 @@ public final class Lang {
     static {
         // Categorias
         put("Em alta", "Trending");
+        put("Para você", "For you");
         put("Tudo", "All");
         put("Música", "Music");
         put("Jogos", "Gaming");

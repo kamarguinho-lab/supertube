@@ -56,6 +56,9 @@ public final class Pagers {
         if (Trending.QUERY.equals(query)) {
             return new TrendingPager();
         }
+        if (ForYou.QUERY.equals(query)) {
+            return ForYou.pager();
+        }
         if (query.startsWith(Movies.QUERY)) {
             return Movies.pagerFor(query);
         }
