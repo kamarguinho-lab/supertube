@@ -47,6 +47,8 @@ public final class MediaResolver {
     private final DataSource.Factory ytHls;
     private final DataSource.Factory ytDash;
     private final DataSource.Factory ytProgressive;
+    private final com.google.android.exoplayer2.upstream.LoadErrorHandlingPolicy patient =
+            new com.google.android.exoplayer2.upstream.DefaultLoadErrorHandlingPolicy(8);
 
     /** Resolução do vídeo escolhido na última vez (0 = só áudio / desconhecida). */
     public volatile int lastHeight = 0;
@@ -63,10 +65,11 @@ public final class MediaResolver {
                 new DefaultHttpDataSource.Factory().setUserAgent(DownloaderImpl.USER_AGENT));
         ytHls = new YoutubeHttpDataSource.Factory()
                 .setRangeParameterEnabled(false).setRnParameterEnabled(false);
-        ytDash = new YoutubeHttpDataSource.Factory()
-                .setRangeParameterEnabled(true).setRnParameterEnabled(true);
-        ytProgressive = new YoutubeHttpDataSource.Factory()
-                .setRangeParameterEnabled(false).setRnParameterEnabled(true);
+        // Conexões do YouTube com troca automática de link quando ele falha no meio
+        ytDash = LinkRefresher.wrap(new YoutubeHttpDataSource.Factory()
+                .setRangeParameterEnabled(true).setRnParameterEnabled(true));
+        ytProgressive = LinkRefresher.wrap(new YoutubeHttpDataSource.Factory()
+                .setRangeParameterEnabled(false).setRnParameterEnabled(true));
     }
 
     /**
@@ -151,6 +154,9 @@ public final class MediaResolver {
                                final boolean youtube) throws Exception {
         final DeliveryMethod method = stream.getDeliveryMethod();
         final String content = stream.getContent();
+        if (youtube) {
+            LinkRefresher.register(stream, info.getUrl());
+        }
         final MediaItem item = new MediaItem.Builder().setUri(Uri.parse(content)).build();
 
         if (method == DeliveryMethod.HLS) {
@@ -169,6 +175,7 @@ public final class MediaResolver {
                     return dash(manifest, item);
                 } catch (final Exception e) {
                     return new ProgressiveMediaSource.Factory(ytProgressive)
+                            .setLoadErrorHandlingPolicy(patient)
                             .createMediaSource(item);
                 }
             }
@@ -177,7 +184,8 @@ public final class MediaResolver {
                         .fromOtfStreamingUrl(content, stream.getItagItem(), info.getDuration());
                 return dash(manifest, item);
             }
-            return new ProgressiveMediaSource.Factory(ytProgressive).createMediaSource(item);
+            return new ProgressiveMediaSource.Factory(ytProgressive)
+                    .setLoadErrorHandlingPolicy(patient).createMediaSource(item);
         }
 
         if (method == DeliveryMethod.DASH && stream.isUrl()) {
@@ -191,6 +199,7 @@ public final class MediaResolver {
         final DashManifest manifest = new DashManifestParser().parse(Uri.parse(""),
                 new ByteArrayInputStream(manifestXml.getBytes(StandardCharsets.UTF_8)));
         return new DashMediaSource.Factory(new DefaultDashChunkSource.Factory(ytDash), ytDash)
+                .setLoadErrorHandlingPolicy(patient)
                 .createMediaSource(manifest, item);
     }
 
