@@ -70,7 +70,7 @@ public class PlayerActivity extends AppCompatActivity {
 
     private static final String EXTRA_URL = "url";
     /** Resolução escolhida em "Avançado" (vale só para o vídeo atual). */
-    private int exactHeight = 0;
+    private static int exactHeight = 0;
     private int playingHeight = 0;
     private static final Pattern URL_PATTERN = Pattern.compile("https?://\\S+");
 
@@ -137,11 +137,102 @@ public class PlayerActivity extends AppCompatActivity {
 
         @Override
         public void onPlayerError(@NonNull final PlaybackException error) {
+            if (Recovery.canRecover(error)) {
+                return; // o Recovery (sempre ligado) já está buscando um link novo
+            }
             Toast.makeText(PlayerActivity.this,
                     getString(R.string.error_prefix, error.getErrorCodeName()),
                     Toast.LENGTH_LONG).show();
         }
     };
+
+    /**
+     * Os links de vídeo do YouTube vencem ou são recusados no meio do vídeo
+     * (ERROR_CODE_IO_BAD_HTTP_STATUS, queda de rede). Em vez de parar, busca links novos
+     * e continua do mesmo ponto — até 3 vezes por vídeo. Funciona também em segundo plano.
+     */
+    static final class Recovery implements Player.Listener {
+        private static boolean installed = false;
+        private static String retriesFor;
+        private static int retries;
+        private final Context app;
+        private final ExoPlayer player;
+
+        private Recovery(final Context app, final ExoPlayer player) {
+            this.app = app;
+            this.player = player;
+        }
+
+        static synchronized void install(final Context c, final ExoPlayer p) {
+            if (!installed) {
+                installed = true;
+                p.addListener(new Recovery(c.getApplicationContext(), p));
+            }
+        }
+
+        static boolean canRecover(final PlaybackException e) {
+            final int code = e.errorCode;
+            final StreamInfo info = currentInfo;
+            final boolean http = code == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+                    || code == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
+                    || code == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
+                    || code == PlaybackException.ERROR_CODE_IO_UNSPECIFIED
+                    || code == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED;
+            if (!http || info == null) {
+                return false;
+            }
+            if (!info.getUrl().equals(retriesFor)) {
+                return true;
+            }
+            return retries < 3;
+        }
+
+        @Override
+        public void onPlayerError(@NonNull final PlaybackException error) {
+            if (!canRecover(error)) {
+                return;
+            }
+            final StreamInfo old = currentInfo;
+            if (!old.getUrl().equals(retriesFor)) {
+                retriesFor = old.getUrl();
+                retries = 0;
+            }
+            retries++;
+            final long position = Math.max(0, player.getCurrentPosition());
+            final int height = exactHeight > 0 ? exactHeight
+                    : Quality.maxHeight(app, Quality.mode(app), false);
+            final boolean audio = audioOnly;
+            final Subtitles.Option sub = currentSubtitle;
+            if (retries == 1) {
+                Toast.makeText(app, R.string.reconnecting, Toast.LENGTH_SHORT).show();
+            }
+            Bg.run(() -> {
+                // Busca o vídeo de novo, sem usar nada guardado: links novos
+                final StreamInfo fresh = StreamInfo.getInfo(
+                        org.schabi.newpipe.extractor.NewPipe.getServiceByUrl(old.getUrl()),
+                        old.getUrl());
+                final MediaResolver r = new MediaResolver(app);
+                return new Object[]{fresh, r.resolve(fresh, height, audio, sub)};
+            }, new Bg.Callback<Object[]>() {
+                @Override
+                public void onResult(final Object[] res) {
+                    if (currentInfo == null || !currentInfo.getUrl().equals(old.getUrl())) {
+                        return; // já trocou de vídeo
+                    }
+                    currentInfo = (StreamInfo) res[0];
+                    player.setMediaSource((MediaSource) res[1], position);
+                    player.prepare();
+                    player.play();
+                }
+
+                @Override
+                public void onError(final Throwable e) {
+                    Toast.makeText(app, app.getString(R.string.error_prefix,
+                            Images.errorMessage(e)), Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+    }
 
     public static void open(final Context context, final String url) {
         context.startActivity(new Intent(context, PlayerActivity.class)
@@ -209,6 +300,7 @@ public class PlayerActivity extends AppCompatActivity {
 
         player = PlayerService.getPlayer(this);
         player.addListener(errorListener);
+        Recovery.install(this, player);
         player.addListener(screenListener);
         updateKeepScreenOn();
         playerBox = findViewById(R.id.player_box);

@@ -137,6 +137,9 @@ public class TvPlayerActivity extends AppCompatActivity {
 
             @Override
             public void onPlayerError(@NonNull final PlaybackException error) {
+                if (tryRecover(error)) {
+                    return;
+                }
                 Toast.makeText(TvPlayerActivity.this,
                         getString(R.string.error_prefix, error.getErrorCodeName()),
                         Toast.LENGTH_LONG).show();
@@ -628,6 +631,66 @@ public class TvPlayerActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.subscribed_toast, Toast.LENGTH_SHORT).show();
         }
         updateActions();
+    }
+
+    private String retriesFor;
+    private int retries;
+
+    /**
+     * Link do vídeo vencido ou recusado no meio (ERROR_CODE_IO_BAD_HTTP_STATUS) ou queda
+     * de rede: busca links novos e continua do mesmo ponto, até 3 vezes por vídeo.
+     */
+    private boolean tryRecover(final PlaybackException error) {
+        final int code = error.errorCode;
+        final boolean http = code == PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS
+                || code == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED
+                || code == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT
+                || code == PlaybackException.ERROR_CODE_IO_UNSPECIFIED
+                || code == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED;
+        final StreamInfo old = current;
+        if (!http || old == null) {
+            return false;
+        }
+        if (!old.getUrl().equals(retriesFor)) {
+            retriesFor = old.getUrl();
+            retries = 0;
+        }
+        if (retries >= 3) {
+            return false;
+        }
+        retries++;
+        if (retries == 1) {
+            Toast.makeText(this, R.string.reconnecting, Toast.LENGTH_SHORT).show();
+        }
+        final long position = Math.max(0, player.getCurrentPosition());
+        final int height = targetHeight();
+        final Subtitles.Option sub = currentSubtitle;
+        Bg.run(() -> {
+            final StreamInfo fresh = StreamInfo.getInfo(
+                    org.schabi.newpipe.extractor.NewPipe.getServiceByUrl(old.getUrl()),
+                    old.getUrl());
+            return new Object[]{fresh, resolver.resolve(fresh, height, false, sub)};
+        }, new Bg.Callback<Object[]>() {
+            @Override
+            public void onResult(final Object[] res) {
+                if (isDestroyed() || current == null
+                        || !current.getUrl().equals(old.getUrl())) {
+                    return;
+                }
+                current = (StreamInfo) res[0];
+                player.setMediaSource(
+                        (com.google.android.exoplayer2.source.MediaSource) res[1], position);
+                player.prepare();
+                player.play();
+            }
+
+            @Override
+            public void onError(final Throwable e) {
+                Toast.makeText(TvPlayerActivity.this, getString(R.string.error_prefix,
+                        Images.errorMessage(e)), Toast.LENGTH_LONG).show();
+            }
+        });
+        return true;
     }
 
     private int targetHeight() {

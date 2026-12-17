@@ -201,4 +201,5 @@
     <string name="download_delete_confirm">Delete \"%1$s\" from the phone?</string>
     <string name="download_progress_row">Downloading… %1$s%%</string>
     <string name="download_in_progress">Still downloading, please wait.</string>
+    <string name="reconnecting">Reconnecting the video…</string>
 </resources>
