@@ -173,6 +173,9 @@ public final class Account {
 
     /** TV: o celular já aprovou? Se sim, a TV fica conectada na mesma conta. */
     public static boolean checkPairing(final Context c, final String code) throws Exception {
+        if (code == null || !code.matches("\\d{6}")) {
+            throw new IllegalArgumentException("code");
+        }
         final String[] anon = anonymous(c);
         final String url = dbUrl() + "/pairings/" + code + ".json?auth=" + anon[0];
         final JSONObject data;
@@ -198,6 +201,9 @@ public final class Account {
 
     /** TV: apaga o código (ao conectar ou ao desistir). */
     public static void cancelPairing(final Context c, final String code) {
+        if (code == null || !code.matches("\\d{6}")) {
+            return;
+        }
         try {
             final String[] anon = anonymous(c);
             DownloaderImpl.getInstance().getClient().newCall(new Request.Builder()
@@ -210,6 +216,11 @@ public final class Account {
 
     /** Celular: aprova a TV que mostra este código. */
     public static void approveTv(final Context c, final String code) throws Exception {
+        // Segurança: o código só pode ter 6 números. Assim ninguém consegue digitar
+        // algo como "../users/..." para mexer em outra parte do banco de dados.
+        if (code == null || !code.trim().matches("\\d{6}")) {
+            throw new IllegalArgumentException(com.kamarguinho.supertube.util.Lang.t("Código inválido: digite os 6 números da TV."));
+        }
         final String token = idToken(c);
         final String refresh = prefs(c).getString("refresh", null);
         final Request request = new Request.Builder()
