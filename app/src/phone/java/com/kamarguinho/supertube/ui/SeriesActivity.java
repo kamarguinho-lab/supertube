@@ -166,4 +166,23 @@ public class SeriesActivity extends AppCompatActivity {
         android.widget.Toast.makeText(this, getString(R.string.pl_linked_saved, p.name),
                 android.widget.Toast.LENGTH_LONG).show();
     }
+
+    private void more() {
+        if (loading || !pager.hasMore()) {
+            return;
+        }
+        loading = true;
+        Bg.run(pager::next, new Bg.Callback<List<StreamInfoItem>>() {
+            @Override
+            public void onResult(final List<StreamInfoItem> episodes) {
+                loading = false;
+                adapter.add(episodes);
+            }
+
+            @Override
+            public void onError(final Throwable error) {
+                loading = false;
+            }
+        });
+    }
 }
