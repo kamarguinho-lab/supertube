@@ -462,6 +462,66 @@ public final class Pagers {
         }
     }
 
+    /**
+     * "Aba" montada por busca, para canais sem abas (como os canais "- Topic" de música,
+     * gerados pelo YouTube): músicas, álbuns ou playlists do artista.
+     */
+    public static class SearchTabPager extends TabPager {
+        private final String query;
+        private final String filter;
+        private SearchQueryHandler handler;
+        private Page page;
+        private boolean started = false;
+
+        public SearchTabPager(final String query, final String filter) {
+            super(0, null);
+            this.query = query;
+            this.filter = filter;
+        }
+
+        public String filterName() {
+            return filter;
+        }
+
+        public boolean isPlaylists() {
+            return !"music_songs".equals(filter) && !"videos".equals(filter);
+        }
+
+        @Override
+        public synchronized List<InfoItem> next() throws Exception {
+            final StreamingService yt = ServiceList.YouTube;
+            if (!started) {
+                started = true;
+                handler = yt.getSearchQHFactory().fromQuery(query,
+                        Collections.singletonList(filter), "");
+                final SearchInfo info = SearchInfo.getInfo(yt, handler);
+                page = info.getNextPage();
+                return new ArrayList<>(info.getRelatedItems());
+            }
+            if (!Page.isValid(page)) {
+                return Collections.emptyList();
+            }
+            final ListExtractor.InfoItemsPage<InfoItem> more =
+                    SearchInfo.getMoreItems(yt, handler, page);
+            page = more.getNextPage();
+            return new ArrayList<>(more.getItems());
+        }
+
+        @Override
+        public synchronized boolean hasMore() {
+            return !started || Page.isValid(page);
+        }
+    }
+
+    /** Nome do artista de um canal de música ("Chris Airwolf - Topic" vira "Chris Airwolf"). */
+    public static String artistName(final String channelName) {
+        if (channelName == null) {
+            return "";
+        }
+        return channelName.replaceAll("(?i)\\s*-\\s*(topic|tema)$", "")
+                .replace("VEVO", "").trim();
+    }
+
     /** Nome em português de uma aba do canal (null = aba que não mostramos). */
     public static String tabName(final ListLinkHandler tab) {
         final List<String> f = tab.getContentFilters();

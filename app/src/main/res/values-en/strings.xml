@@ -205,4 +205,8 @@
     <string name="autoplay_on">▶ Autoplay: on</string>
     <string name="autoplay_off">⏸ Autoplay: off</string>
     <string name="pl_linked_saved">Done! \"%1$s\" was saved to your playlists (link only: videos load from YouTube when you open or play it).</string>
+    <string name="surprise_me">Surprise me</string>
+    <string name="surprise_building">Building a surprise playlist…</string>
+    <string name="surprise_queue">Surprise: %1$s</string>
+    <string name="tab_songs">Songs</string>
 </resources>

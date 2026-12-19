@@ -207,4 +207,8 @@
     <string name="autoplay_on">▶ Reprodução automática: ligada</string>
     <string name="autoplay_off">⏸ Reprodução automática: desligada</string>
     <string name="pl_linked_saved">Pronto! \"%1$s\" foi salva nas suas playlists (só o link: os vídeos carregam do YouTube quando você abrir ou tocar).</string>
+    <string name="surprise_me">Surpreenda-me</string>
+    <string name="surprise_building">Montando uma playlist surpresa…</string>
+    <string name="surprise_queue">Surpresa: %1$s</string>
+    <string name="tab_songs">Músicas</string>
 </resources>
