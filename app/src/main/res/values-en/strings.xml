@@ -204,4 +204,5 @@
     <string name="reconnecting">Reconnecting the video…</string>
     <string name="autoplay_on">▶ Autoplay: on</string>
     <string name="autoplay_off">⏸ Autoplay: off</string>
+    <string name="pl_linked_saved">Done! \"%1$s\" was saved to your playlists (link only: videos load from YouTube when you open or play it).</string>
 </resources>

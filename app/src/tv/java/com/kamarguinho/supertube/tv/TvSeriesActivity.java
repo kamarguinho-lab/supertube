@@ -86,36 +86,17 @@ public class TvSeriesActivity extends AppCompatActivity {
         final TextView save = findViewById(R.id.tv_extra2);
         save.setText(R.string.pl_save_mine);
         save.setVisibility(View.VISIBLE);
+        // Salva só o link (na hora); os vídeos carregam ao abrir/tocar
         save.setOnClickListener(v -> {
-            final androidx.appcompat.app.AlertDialog dialog =
-                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                            .setTitle(R.string.pl_save_mine)
-                            .setMessage(R.string.pl_importing)
-                            .setCancelable(false)
-                            .show();
-            final String plName = pager.info() != null ? pager.info().getName() : title;
-            com.kamarguinho.supertube.util.Bg.run(() ->
-                            com.kamarguinho.supertube.data.YtImport.importPlaylist(this, url,
-                                    plName, text -> runOnUiThread(() -> dialog.setMessage(text))),
-                    new com.kamarguinho.supertube.util.Bg.Callback<
-                            com.kamarguinho.supertube.data.Playlists.Playlist>() {
-                        @Override
-                        public void onResult(
-                                final com.kamarguinho.supertube.data.Playlists.Playlist p) {
-                            dialog.dismiss();
-                            android.widget.Toast.makeText(TvSeriesActivity.this,
-                                    getString(R.string.pl_imported, p.name, p.videos.size()),
-                                    android.widget.Toast.LENGTH_LONG).show();
-                        }
-
-                        @Override
-                        public void onError(final Throwable error) {
-                            dialog.dismiss();
-                            android.widget.Toast.makeText(TvSeriesActivity.this,
-                                    Images.errorMessage(error),
-                                    android.widget.Toast.LENGTH_LONG).show();
-                        }
-                    });
+            final org.schabi.newpipe.extractor.playlist.PlaylistInfo info = pager.info();
+            final String plName = info != null ? info.getName() : title;
+            final String thumb = info != null
+                    ? com.kamarguinho.supertube.util.Images.best(info.getThumbnails()) : null;
+            final com.kamarguinho.supertube.data.Playlists.Playlist p =
+                    new com.kamarguinho.supertube.data.Playlists(this)
+                            .saveLink(plName, url, thumb);
+            android.widget.Toast.makeText(this, getString(R.string.pl_linked_saved, p.name),
+                    android.widget.Toast.LENGTH_LONG).show();
         });
 
         paged.start(pager, (episodes, error) -> {

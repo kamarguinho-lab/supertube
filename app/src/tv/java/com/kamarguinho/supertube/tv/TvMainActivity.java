@@ -975,6 +975,19 @@ public class TvMainActivity extends AppCompatActivity {
         final List<TvAdapters.Row> rows = new ArrayList<>();
         for (final com.kamarguinho.supertube.data.Playlists.Playlist p
                 : new com.kamarguinho.supertube.data.Playlists(this).all()) {
+            if (p.isLinked()) {
+                // Playlist do YouTube salva pelo link: carrega os vídeos agora, do YouTube
+                final com.kamarguinho.supertube.data.Series.EpisodesPager pager =
+                        new com.kamarguinho.supertube.data.Series.EpisodesPager(p.source);
+                final TvAdapters.Row row = new TvAdapters.Row(p.name, pager);
+                row.adapter.clickOverride = item -> {
+                    com.kamarguinho.supertube.player.PlayQueue.set(p.name,
+                            row.adapter.items(), pager);
+                    TvPlayerActivity.open(this, item.getUrl());
+                };
+                rows.add(row);
+                continue;
+            }
             if (p.videos.isEmpty()) {
                 continue;
             }

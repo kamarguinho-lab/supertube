@@ -26,6 +26,7 @@ public final class PlaylistUi {
                               final Done done) {
         final Playlists store = new Playlists(activity);
         final List<Playlists.Playlist> lists = store.all();
+        lists.removeIf(Playlists.Playlist::isLinked); // playlists do YouTube não recebem vídeos
         final String[] names = new String[lists.size() + 1];
         final boolean[] checked = new boolean[lists.size() + 1];
         names[0] = activity.getString(R.string.playlist_new);

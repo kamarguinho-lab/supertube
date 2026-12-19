@@ -533,8 +533,9 @@ public class MainActivity extends AppCompatActivity {
         names[0] = getString(R.string.playlist_new);
         names[1] = getString(R.string.pl_import_link);
         for (int i = 0; i < lists.size(); i++) {
-            names[i + 2] = lists.get(i).name + "  ("
-                    + getString(R.string.playlist_videos, lists.get(i).videos.size()) + ")";
+            names[i + 2] = lists.get(i).name + "  (" + (lists.get(i).isLinked()
+                    ? "YouTube"
+                    : getString(R.string.playlist_videos, lists.get(i).videos.size())) + ")";
         }
         new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.playlists)
@@ -548,7 +549,13 @@ public class MainActivity extends AppCompatActivity {
                     } else if (which == 1) {
                         importFromLink();
                     } else {
-                        PlaylistActivity.open(this, lists.get(which - 2).id);
+                        final com.kamarguinho.supertube.data.Playlists.Playlist p =
+                                lists.get(which - 2);
+                        if (p.isLinked()) {
+                            SeriesActivity.open(this, p.source, p.name); // carrega do YouTube
+                        } else {
+                            PlaylistActivity.open(this, p.id);
+                        }
                     }
                 })
                 .setNegativeButton(android.R.string.cancel, null)
@@ -590,19 +597,25 @@ public class MainActivity extends AppCompatActivity {
                                     .setMessage(R.string.pl_importing)
                                     .setCancelable(false)
                                     .show();
-                    Bg.run(() -> com.kamarguinho.supertube.data.YtImport.importPlaylist(this,
-                                    url, null, text -> runOnUiThread(() ->
-                                            progressDialog.setMessage(text))),
+                    // Só o nome e a capa (1 consulta); os vídeos carregam ao abrir
+                    Bg.run(() -> {
+                                final org.schabi.newpipe.extractor.playlist.PlaylistInfo info =
+                                        org.schabi.newpipe.extractor.playlist.PlaylistInfo
+                                                .getInfo(org.schabi.newpipe.extractor.NewPipe
+                                                        .getServiceByUrl(url), url);
+                                return new com.kamarguinho.supertube.data.Playlists(this)
+                                        .saveLink(info.getName(), url,
+                                                Images.best(info.getThumbnails()));
+                            },
                             new Bg.Callback<com.kamarguinho.supertube.data.Playlists.Playlist>() {
                                 @Override
                                 public void onResult(
                                         final com.kamarguinho.supertube.data.Playlists.Playlist p) {
                                     progressDialog.dismiss();
                                     android.widget.Toast.makeText(MainActivity.this,
-                                            getString(R.string.pl_imported, p.name,
-                                                    p.videos.size()),
+                                            getString(R.string.pl_linked_saved, p.name),
                                             android.widget.Toast.LENGTH_LONG).show();
-                                    PlaylistActivity.open(MainActivity.this, p.id);
+                                    SeriesActivity.open(MainActivity.this, p.source, p.name);
                                 }
 
                                 @Override

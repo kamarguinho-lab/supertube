@@ -206,4 +206,5 @@
     <string name="reconnecting">Reconectando o vídeo…</string>
     <string name="autoplay_on">▶ Reprodução automática: ligada</string>
     <string name="autoplay_off">⏸ Reprodução automática: desligada</string>
+    <string name="pl_linked_saved">Pronto! \"%1$s\" foi salva nas suas playlists (só o link: os vídeos carregam do YouTube quando você abrir ou tocar).</string>
 </resources>

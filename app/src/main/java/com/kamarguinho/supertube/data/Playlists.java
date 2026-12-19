@@ -26,6 +26,18 @@ public final class Playlists {
         public final String id;
         public String name;
         public final List<Favorites.Video> videos = new ArrayList<>();
+        /**
+         * Playlist do YouTube salva só pelo link: os vídeos não são copiados, são
+         * carregados do YouTube na hora de abrir/tocar (sempre atualizada).
+         */
+        @Nullable
+        public String source;
+        @Nullable
+        public String sourceThumb;
+
+        public boolean isLinked() {
+            return source != null && !source.isEmpty();
+        }
 
         Playlist(final String id, final String name) {
             this.id = id;
@@ -44,6 +56,9 @@ public final class Playlists {
 
         @Nullable
         public String cover() {
+            if (isLinked()) {
+                return sourceThumb;
+            }
             return videos.isEmpty() ? null : videos.get(0).thumbnail;
         }
 
@@ -82,6 +97,12 @@ public final class Playlists {
             for (int i = 0; i < array.length(); i++) {
                 final JSONObject o = array.getJSONObject(i);
                 final Playlist p = new Playlist(o.getString("id"), o.optString("name", ""));
+                if (!o.isNull("source")) {
+                    p.source = o.optString("source", null);
+                }
+                if (!o.isNull("sourceThumb")) {
+                    p.sourceThumb = o.optString("sourceThumb", null);
+                }
                 final JSONArray vids = o.optJSONArray("videos");
                 for (int j = 0; vids != null && j < vids.length(); j++) {
                     final JSONObject v = vids.getJSONObject(j);
@@ -161,6 +182,24 @@ public final class Playlists {
      * Importa uma lista de vídeos: se já existe uma playlist com esse nome, junta (sem
      * repetir); senão cria. Retorna a playlist.
      */
+    /** Salva só o link de uma playlist do YouTube (instantâneo, sem copiar vídeos). */
+    public synchronized Playlist saveLink(final String name, final String url,
+                                          @Nullable final String thumb) {
+        final List<Playlist> list = all();
+        for (final Playlist p : list) {
+            if (url.equals(p.source)) {
+                return p; // já salva
+            }
+        }
+        final Playlist p = new Playlist(UUID.randomUUID().toString(),
+                name == null || name.trim().isEmpty() ? "Playlist" : name.trim());
+        p.source = url;
+        p.sourceThumb = thumb;
+        list.add(0, p);
+        save(list);
+        return p;
+    }
+
     public synchronized Playlist importVideos(final String name,
                                               final List<Favorites.Video> videos) {
         final List<Playlist> list = all();
@@ -202,6 +241,11 @@ public final class Playlists {
                 final JSONObject o = new JSONObject();
                 o.put("id", p.id);
                 o.put("name", p.name);
+                if (p.isLinked()) {
+                    o.put("source", p.source);
+                    o.put("sourceThumb", p.sourceThumb == null ? JSONObject.NULL
+                            : p.sourceThumb);
+                }
                 final JSONArray vids = new JSONArray();
                 for (final Favorites.Video v : p.videos) {
                     final JSONObject j = new JSONObject();

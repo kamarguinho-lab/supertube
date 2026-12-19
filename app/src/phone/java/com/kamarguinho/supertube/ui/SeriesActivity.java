@@ -153,53 +153,17 @@ public class SeriesActivity extends AppCompatActivity {
         });
     }
 
-    /** Copia a playlist inteira do YouTube para as playlists do SuperTube. */
+    /**
+     * Salva nas minhas playlists só o link da playlist do YouTube (na hora, sem baixar a
+     * lista de vídeos). Os vídeos são carregados quando a playlist for aberta ou tocada.
+     */
     private void saveToMine(final String url, final String title) {
-        final androidx.appcompat.app.AlertDialog dialog =
-                new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.pl_save_mine)
-                        .setMessage(R.string.pl_importing)
-                        .setCancelable(false)
-                        .show();
-        final String name = pager.info() != null ? pager.info().getName() : title;
-        Bg.run(() -> com.kamarguinho.supertube.data.YtImport.importPlaylist(this, url, name,
-                        text -> runOnUiThread(() -> dialog.setMessage(text))),
-                new Bg.Callback<com.kamarguinho.supertube.data.Playlists.Playlist>() {
-                    @Override
-                    public void onResult(
-                            final com.kamarguinho.supertube.data.Playlists.Playlist p) {
-                        dialog.dismiss();
-                        android.widget.Toast.makeText(SeriesActivity.this,
-                                getString(R.string.pl_imported, p.name, p.videos.size()),
-                                android.widget.Toast.LENGTH_LONG).show();
-                    }
-
-                    @Override
-                    public void onError(final Throwable error) {
-                        dialog.dismiss();
-                        android.widget.Toast.makeText(SeriesActivity.this,
-                                Images.errorMessage(error),
-                                android.widget.Toast.LENGTH_LONG).show();
-                    }
-                });
-    }
-
-    private void more() {
-        if (loading || !pager.hasMore()) {
-            return;
-        }
-        loading = true;
-        Bg.run(pager::next, new Bg.Callback<List<StreamInfoItem>>() {
-            @Override
-            public void onResult(final List<StreamInfoItem> episodes) {
-                loading = false;
-                adapter.add(episodes);
-            }
-
-            @Override
-            public void onError(final Throwable error) {
-                loading = false;
-            }
-        });
+        final org.schabi.newpipe.extractor.playlist.PlaylistInfo info = pager.info();
+        final String name = info != null ? info.getName() : title;
+        final String thumb = info != null ? Images.best(info.getThumbnails()) : null;
+        final com.kamarguinho.supertube.data.Playlists.Playlist p =
+                new com.kamarguinho.supertube.data.Playlists(this).saveLink(name, url, thumb);
+        android.widget.Toast.makeText(this, getString(R.string.pl_linked_saved, p.name),
+                android.widget.Toast.LENGTH_LONG).show();
     }
 }
