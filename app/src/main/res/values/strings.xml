@@ -204,4 +204,6 @@
     <string name="download_progress_row">Baixando… %1$s%%</string>
     <string name="download_in_progress">Ainda baixando, aguarde terminar.</string>
     <string name="reconnecting">Reconectando o vídeo…</string>
+    <string name="autoplay_on">▶ Reprodução automática: ligada</string>
+    <string name="autoplay_off">⏸ Reprodução automática: desligada</string>
 </resources>

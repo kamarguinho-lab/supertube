@@ -71,6 +71,13 @@ public class PlayerActivity extends AppCompatActivity {
     private static final String EXTRA_URL = "url";
     /** Resolução escolhida em "Avançado" (vale só para o vídeo atual). */
     private static int exactHeight = 0;
+
+    /** Contexto do app (para chamadas estáticas). */
+    private static Context appContext;
+
+    private static Context context0() {
+        return appContext;
+    }
     private int playingHeight = 0;
     private static final Pattern URL_PATTERN = Pattern.compile("https?://\\S+");
 
@@ -242,6 +249,7 @@ public class PlayerActivity extends AppCompatActivity {
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        appContext = getApplicationContext();
         setContentView(R.layout.activity_player);
         subscriptions = new Subscriptions(this);
         favorites = new Favorites(this);
@@ -408,6 +416,7 @@ public class PlayerActivity extends AppCompatActivity {
      * bloqueado). Usa as mesmas escolhas salvas de qualidade, áudio e legenda.
      */
     static void playInBackground(final Context c, final String url, final boolean remember) {
+        appContext = c.getApplicationContext();
         final ExoPlayer p = PlayerService.getPlayer(c);
         if (currentInfo != null) {
             if (remember) {
@@ -428,6 +437,7 @@ public class PlayerActivity extends AppCompatActivity {
             public void onResult(final Object[] res) {
                 final StreamInfo info = (StreamInfo) res[0];
                 currentInfo = info;
+                com.kamarguinho.supertube.data.AutoPlay.played(context0(), info);
                 currentSubtitle = (Subtitles.Option) res[2];
                 PlayerService.nowUrl = url;
                 PlayerService.nowTitle = info.getName();
@@ -488,6 +498,7 @@ public class PlayerActivity extends AppCompatActivity {
                 progress.setVisibility(View.GONE);
                 final StreamInfo info = (StreamInfo) r[0];
                 currentInfo = info;
+                com.kamarguinho.supertube.data.AutoPlay.played(context0(), info);
                 PlayerService.nowUrl = url;
                 PlayerService.nowTitle = info.getName();
                 PlayerService.nowUploader = info.getUploaderName();

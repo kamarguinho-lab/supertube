@@ -217,6 +217,7 @@ public class TvPlayerActivity extends AppCompatActivity {
                     return;
                 }
                 skippedVertical = 0;
+                com.kamarguinho.supertube.data.AutoPlay.played(TvPlayerActivity.this, current);
                 titleView.setText(current.getName());
                 final StringBuilder sub = new StringBuilder(current.getUploaderName());
                 if (current.getViewCount() >= 0) {
@@ -324,16 +325,10 @@ public class TvPlayerActivity extends AppCompatActivity {
     }
 
     private void playRelated(final StreamInfo now) {
-        if (now != current) {
-            return;
-        }
-        for (final InfoItem item : current.getRelatedItems()) {
-            if (item instanceof StreamInfoItem
-                    && !com.kamarguinho.supertube.data.BlockedChannels.isBlocked(item)
-                    && !TvAdapters.VideoAdapter.notWidescreen((StreamInfoItem) item)) {
-                load(item.getUrl());
-                return;
-            }
+        // Próximo do mesmo gênero (lista "A seguir"), sem repetir o que acabou de tocar
+        final String next = com.kamarguinho.supertube.data.AutoPlay.nextUrl(now);
+        if (next != null) {
+            load(next);
         }
     }
 

@@ -109,6 +109,23 @@
         </LinearLayout>
     </FrameLayout>
 
+    <!-- Ao abrir a busca: ideias do mesmo gênero do último vídeo -->
+    <HorizontalScrollView
+        android:id="@+id/search_ideas_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingHorizontal="12dp"
+        android:scrollbars="none"
+        android:visibility="gone">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/search_ideas"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:singleLine="true" />
+    </HorizontalScrollView>
+
     <HorizontalScrollView
         android:id="@+id/chips_scroll"
         android:layout_width="match_parent"
@@ -436,6 +453,14 @@
                     android:layout_height="1dp"
                     android:layout_marginTop="32dp"
                     android:background="@color/divider" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/autoplay_toggle"
+                    style="@style/Pill"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="24dp"
+                    app:cornerRadius="24dp" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/blocked_channels"

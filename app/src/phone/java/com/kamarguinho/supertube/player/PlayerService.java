@@ -175,8 +175,10 @@ public class PlayerService extends Service {
         @Override
         public void onPlaybackStateChanged(final int state) {
             final String url = nowUrl;
+            // Terminou: segue para o próximo (playlist ou o próximo do mesmo gênero)
             if (state == Player.STATE_ENDED && url != null
-                    && com.kamarguinho.supertube.player.PlayQueue.contains(url)) {
+                    && (com.kamarguinho.supertube.player.PlayQueue.contains(url)
+                    || com.kamarguinho.supertube.data.AutoPlay.enabled(PlayerService.this))) {
                 com.kamarguinho.supertube.ui.PlaybackNav.next(PlayerService.this);
             }
         }

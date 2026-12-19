@@ -307,6 +307,12 @@ public class MainActivity extends AppCompatActivity {
                 com.kamarguinho.supertube.update.Updater.checkAndPrompt(this, false));
         ((TextView) findViewById(R.id.version_text)).setText(getString(R.string.version_label,
                 com.kamarguinho.supertube.update.Updater.currentVersion()));
+        updateAutoplayButton();
+        findViewById(R.id.autoplay_toggle).setOnClickListener(v -> {
+            com.kamarguinho.supertube.data.AutoPlay.setEnabled(this,
+                    !com.kamarguinho.supertube.data.AutoPlay.enabled(this));
+            updateAutoplayButton();
+        });
         findViewById(R.id.blocked_channels).setOnClickListener(v ->
                 com.kamarguinho.supertube.data.BlockedChannelsUi.manage(this));
         findViewById(R.id.backup_save).setOnClickListener(v ->
@@ -971,10 +977,41 @@ public class MainActivity extends AppCompatActivity {
         brandBar.setVisibility(View.GONE);
         searchBar.setVisibility(View.VISIBLE);
         searchInput.requestFocus();
+        showSearchIdeas();
         final InputMethodManager imm = getSystemService(InputMethodManager.class);
         if (imm != null) {
             imm.showSoftInput(searchInput, InputMethodManager.SHOW_IMPLICIT);
         }
+    }
+
+    /** Chips com buscas do mesmo gênero/canal do último vídeo assistido. */
+    private void showSearchIdeas() {
+        final com.google.android.material.chip.ChipGroup group = findViewById(R.id.search_ideas);
+        group.removeAllViews();
+        final java.util.List<String> ideas =
+                com.kamarguinho.supertube.data.AutoPlay.ideas(this);
+        for (final String idea : ideas) {
+            final com.google.android.material.chip.Chip chip =
+                    (com.google.android.material.chip.Chip) getLayoutInflater()
+                            .inflate(R.layout.chip_category, group, false);
+            chip.setText(idea);
+            chip.setCheckable(false);
+            chip.setOnClickListener(v -> {
+                searchInput.setText(idea);
+                searchInput.setSelection(searchInput.length());
+                hideKeyboard();
+                search(idea);
+            });
+            group.addView(chip);
+        }
+        findViewById(R.id.search_ideas_scroll)
+                .setVisibility(ideas.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private void updateAutoplayButton() {
+        ((com.google.android.material.button.MaterialButton) findViewById(R.id.autoplay_toggle))
+                .setText(com.kamarguinho.supertube.data.AutoPlay.enabled(this)
+                        ? R.string.autoplay_on : R.string.autoplay_off);
     }
 
     private void closeSearch() {
@@ -982,6 +1019,7 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         searchOpen = false;
+        findViewById(R.id.search_ideas_scroll).setVisibility(View.GONE);
         hideKeyboard();
         searchBar.setVisibility(View.GONE);
         brandBar.setVisibility(View.VISIBLE);

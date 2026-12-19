@@ -352,6 +352,9 @@ public class TvMainActivity extends AppCompatActivity {
                 ? View.VISIBLE : View.GONE);
         message.setVisibility(View.GONE);
         progress.setVisibility(View.GONE);
+        if (s == SECTION_SEARCH && searchInput.getText().toString().trim().isEmpty()) {
+            loadSuggestions(""); // ideias do mesmo gênero do último vídeo
+        }
 
         switch (s) {
             case SECTION_HOME:
@@ -661,7 +664,8 @@ public class TvMainActivity extends AppCompatActivity {
 
     private void loadSuggestions(final String query) {
         if (query.isEmpty()) {
-            suggestions.set(new ArrayList<>());
+            // Busca vazia: ideias do mesmo gênero do último vídeo assistido
+            suggestions.set(com.kamarguinho.supertube.data.AutoPlay.ideas(this));
             return;
         }
         final int token = suggestToken;
