@@ -88,10 +88,10 @@ public class TvSeriesActivity extends AppCompatActivity {
         save.setVisibility(View.VISIBLE);
         // Salva só o link (na hora); os vídeos carregam ao abrir/tocar
         save.setOnClickListener(v -> {
-            final org.schabi.newpipe.extractor.playlist.PlaylistInfo info = pager.info();
-            final String plName = info != null ? info.getName() : title;
-            final String thumb = info != null
-                    ? com.kamarguinho.supertube.util.Images.best(info.getThumbnails()) : null;
+            final org.schabi.newpipe.extractor.playlist.PlaylistInfo plInfo = pager.info();
+            final String plName = plInfo != null ? plInfo.getName() : title;
+            final String thumb = plInfo != null
+                    ? com.kamarguinho.supertube.util.Images.best(plInfo.getThumbnails()) : null;
             final com.kamarguinho.supertube.data.Playlists.Playlist p =
                     new com.kamarguinho.supertube.data.Playlists(this)
                             .saveLink(plName, url, thumb);
