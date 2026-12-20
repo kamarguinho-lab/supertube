@@ -213,7 +213,7 @@ public class PlayerActivity extends AppCompatActivity {
             if (retries == 1) {
                 Toast.makeText(app, R.string.reconnecting, Toast.LENGTH_SHORT).show();
             }
-            Bg.run(() -> {
+            Bg.player(() -> {
                 // Busca o vídeo de novo, sem usar nada guardado: links novos
                 final StreamInfo fresh = StreamInfo.getInfo(
                         org.schabi.newpipe.extractor.NewPipe.getServiceByUrl(old.getUrl()),
@@ -426,7 +426,7 @@ public class PlayerActivity extends AppCompatActivity {
         }
         final MediaResolver r = new MediaResolver(c);
         r.audioLanguage = AudioTracks.preferred(c);
-        Bg.run(() -> {
+        Bg.player(() -> {
             final StreamInfo info = com.kamarguinho.supertube.player.Preloader.get(url);
             final Subtitles.Option sub = Subtitles.pick(info, Subtitles.mode(c));
             final MediaSource src = r.resolve(info,
@@ -483,7 +483,7 @@ public class PlayerActivity extends AppCompatActivity {
         ((androidx.core.widget.NestedScrollView) details).scrollTo(0, 0);
         player.stop();
 
-        Bg.run(() -> {
+        Bg.player(() -> {
             final StreamInfo info = com.kamarguinho.supertube.player.Preloader.get(url);
             final Subtitles.Option sub = Subtitles.pick(info,
                     Subtitles.mode(PlayerActivity.this));

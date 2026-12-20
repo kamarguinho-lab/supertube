@@ -195,7 +195,7 @@ public class TvPlayerActivity extends AppCompatActivity {
         titleView.setText("");
         subView.setText("");
         player.stop();
-        Bg.run(() -> {
+        Bg.player(() -> {
             final StreamInfo info = com.kamarguinho.supertube.player.Preloader.get(url);
             final Subtitles.Option sub = Subtitles.pick(info,
                     Subtitles.mode(TvPlayerActivity.this));
@@ -660,7 +660,7 @@ public class TvPlayerActivity extends AppCompatActivity {
         final long position = Math.max(0, player.getCurrentPosition());
         final int height = targetHeight();
         final Subtitles.Option sub = currentSubtitle;
-        Bg.run(() -> {
+        Bg.player(() -> {
             final StreamInfo fresh = StreamInfo.getInfo(
                     org.schabi.newpipe.extractor.NewPipe.getServiceByUrl(old.getUrl()),
                     old.getUrl());

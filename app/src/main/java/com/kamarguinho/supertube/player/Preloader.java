@@ -6,7 +6,6 @@ import android.os.SystemClock;
 
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.ExoPlayer;
-import com.kamarguinho.supertube.util.Bg;
 
 import org.schabi.newpipe.extractor.InfoItem;
 import org.schabi.newpipe.extractor.NewPipe;
@@ -28,6 +27,9 @@ public final class Preloader {
     private static final long MAX_AGE_MS = 3L * 60 * 60 * 1000;
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    /** Fila própria (1 de cada vez), para não ocupar as filas das listas nem do player. */
+    private static final java.util.concurrent.ExecutorService WORKER =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
 
     private static String preparedFor;
     private static String nextUrl;
@@ -69,7 +71,7 @@ public final class Preloader {
             }
             preparedFor = url;
         }
-        Bg.executor().execute(() -> {
+        WORKER.execute(() -> {
             // Prioridade baixa: não pode atrapalhar o som do que está tocando
             final int before = android.os.Process.getThreadPriority(android.os.Process.myTid());
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
