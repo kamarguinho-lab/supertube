@@ -21,10 +21,15 @@ public class T {
     }
     public static void main(String[] a) {
         NewPipe.init(new D(), new Localization("pt", "BR"), new ContentCountry("IE"));
-        for (String id : new String[]{"dQw4w9WgXcQ", "XqZsoesa55w", "e_04ZrNroTo", "020g-0hhCAU"}) {
+        for (String id : new String[]{"dQw4w9WgXcQ", "aAkMkVFwAoo", "kJQP7kiw5Fk", "9bZkp7q19f0"}) {
             try {
                 StreamInfo i = StreamInfo.getInfo("https://www.youtube.com/watch?v=" + id);
-                System.out.println("OK " + id + " " + i.getName() + " videoOnly=" + i.getVideoOnlyStreams().size());
+                String u = i.getVideoOnlyStreams().isEmpty() ? "-" : i.getVideoOnlyStreams().get(0).getContent();
+                okhttp3.Response r = c.newCall(new okhttp3.Request.Builder().url(u + "&range=0-5000")
+                    .header("User-Agent", org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.isVisionOsStreamingUrl(u)
+                        ? org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.getVisionOsUserAgent(null) : "Mozilla/5.0").build()).execute();
+                System.out.println("OK " + id + " videoOnly=" + i.getVideoOnlyStreams().size() + " audio=" + i.getAudioStreams().size() + " http=" + r.code());
+                r.close();
             } catch (Throwable e) {
                 System.out.println("FALHA " + id + " " + e);
             }
