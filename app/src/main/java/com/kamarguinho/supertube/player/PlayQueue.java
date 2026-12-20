@@ -62,7 +62,10 @@ public final class PlayQueue {
         return indexOf(url);
     }
 
-    private static int indexOf(final String url) {
+    private static int indexOf(final String youtubeOrSong) {
+        // Vídeo achado para uma música importada: procura pela música na fila
+        final String song = com.kamarguinho.supertube.data.SongSearch.songFor(youtubeOrSong);
+        final String url = song != null && URLS.contains(song) ? song : youtubeOrSong;
         final String key = com.kamarguinho.supertube.data.Favorites.key(url);
         for (int i = 0; i < URLS.size(); i++) {
             if (com.kamarguinho.supertube.data.Favorites.key(URLS.get(i)).equals(key)) {

@@ -637,11 +637,12 @@ public class MainActivity extends AppCompatActivity {
         final com.kamarguinho.supertube.data.Playlists store =
                 new com.kamarguinho.supertube.data.Playlists(this);
         final List<com.kamarguinho.supertube.data.Playlists.Playlist> lists = store.all();
-        final String[] names = new String[lists.size() + 2];
+        final String[] names = new String[lists.size() + 3];
         names[0] = getString(R.string.playlist_new);
         names[1] = getString(R.string.pl_import_link);
+        names[2] = getString(R.string.spotify_import);
         for (int i = 0; i < lists.size(); i++) {
-            names[i + 2] = lists.get(i).name + "  (" + (lists.get(i).isLinked()
+            names[i + 3] = lists.get(i).name + "  (" + (lists.get(i).isLinked()
                     ? "YouTube"
                     : getString(R.string.playlist_videos, lists.get(i).videos.size())) + ")";
         }
@@ -656,9 +657,11 @@ public class MainActivity extends AppCompatActivity {
                         });
                     } else if (which == 1) {
                         importFromLink();
+                    } else if (which == 2) {
+                        importFromSpotify();
                     } else {
                         final com.kamarguinho.supertube.data.Playlists.Playlist p =
-                                lists.get(which - 2);
+                                lists.get(which - 3);
                         if (p.isLinked()) {
                             SeriesActivity.open(this, p.source, p.name); // carrega do YouTube
                         } else {
@@ -671,6 +674,62 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Cola um link de playlist do YouTube e traz todos os vídeos dela. */
+    /** Importar do Spotify: cola o link de uma playlist/álbum público do Spotify. */
+    private void importFromSpotify() {
+        final EditText input = new EditText(this);
+        input.setHint(R.string.spotify_hint);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_URI);
+        final android.content.ClipboardManager cb =
+                getSystemService(android.content.ClipboardManager.class);
+        if (cb != null && cb.hasPrimaryClip() && cb.getPrimaryClip() != null
+                && cb.getPrimaryClip().getItemCount() > 0) {
+            final CharSequence clip = cb.getPrimaryClip().getItemAt(0).coerceToText(this);
+            if (clip != null && com.kamarguinho.supertube.data.SpotifyImport
+                    .parse(clip.toString()) != null) {
+                input.setText(clip);
+            }
+        }
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.spotify_import)
+                .setMessage(R.string.spotify_info)
+                .setView(padded(input))
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    final String text = input.getText().toString();
+                    final androidx.appcompat.app.AlertDialog wait =
+                            new com.google.android.material.dialog.MaterialAlertDialogBuilder(
+                                    this)
+                                    .setTitle(R.string.spotify_import)
+                                    .setMessage(R.string.pl_importing)
+                                    .setCancelable(false)
+                                    .show();
+                    Bg.run(() -> com.kamarguinho.supertube.data.SpotifyImport
+                                    .importLink(this, text),
+                            new Bg.Callback<com.kamarguinho.supertube.data.Playlists.Playlist>() {
+                                @Override
+                                public void onResult(
+                                        final com.kamarguinho.supertube.data.Playlists.Playlist p) {
+                                    wait.dismiss();
+                                    android.widget.Toast.makeText(MainActivity.this,
+                                            getString(R.string.spotify_done, p.name,
+                                                    p.videos.size()),
+                                            android.widget.Toast.LENGTH_LONG).show();
+                                    PlaylistActivity.open(MainActivity.this, p.id);
+                                }
+
+                                @Override
+                                public void onError(final Throwable error) {
+                                    wait.dismiss();
+                                    android.widget.Toast.makeText(MainActivity.this,
+                                            Images.errorMessage(error),
+                                            android.widget.Toast.LENGTH_LONG).show();
+                                }
+                            });
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     private void importFromLink() {
         final EditText input = new EditText(this);
         input.setHint(R.string.pl_link_hint);

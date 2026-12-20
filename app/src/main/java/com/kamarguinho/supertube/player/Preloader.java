@@ -118,9 +118,12 @@ public final class Preloader {
     }
 
     /** Dados do vídeo: já prontos se foram carregados antes; senão busca agora. */
-    public static StreamInfo get(final String url) throws Exception {
+    public static StreamInfo get(final String link) throws Exception {
+        // Música importada (Spotify): procura no YouTube agora
+        final String url = com.kamarguinho.supertube.data.SongSearch.isSong(link)
+                ? com.kamarguinho.supertube.data.SongSearch.resolve(link) : link;
         synchronized (Preloader.class) {
-            if (url.equals(nextUrl) && nextInfo != null
+            if ((url.equals(nextUrl) || link.equals(nextUrl)) && nextInfo != null
                     && SystemClock.elapsedRealtime() - nextAt < MAX_AGE_MS) {
                 final StreamInfo ready = nextInfo;
                 nextInfo = null;

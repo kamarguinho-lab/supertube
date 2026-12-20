@@ -211,4 +211,8 @@
     <string name="surprise_building">Montando uma playlist surpresa…</string>
     <string name="surprise_queue">Surpresa: %1$s</string>
     <string name="tab_songs">Músicas</string>
+    <string name="spotify_import">Importar do Spotify</string>
+    <string name="spotify_hint">Link da playlist ou álbum do Spotify</string>
+    <string name="spotify_info">No Spotify: Compartilhar → Copiar link. Só playlists e álbuns públicos. As músicas são procuradas no YouTube na hora de tocar.</string>
+    <string name="spotify_done">Pronto! \"%1$s\" com %2$d músicas do Spotify está nas suas playlists.</string>
 </resources>
