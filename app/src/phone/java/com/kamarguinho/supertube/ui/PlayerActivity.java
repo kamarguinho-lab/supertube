@@ -399,6 +399,10 @@ public class PlayerActivity extends AppCompatActivity {
         load(url);
     }
 
+    static boolean isAudioOnly() {
+        return audioOnly;
+    }
+
     /** Desce o player: a tela inicial mostra o miniplayer e o vídeo continua. */
     private void minimize() {
         if (isTaskRoot()) {

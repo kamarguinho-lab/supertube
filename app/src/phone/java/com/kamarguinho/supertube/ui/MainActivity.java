@@ -505,8 +505,14 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupMiniPlayer() {
         findViewById(R.id.mini_player).setOnClickListener(v -> openFullPlayer());
-        ((View) findViewById(R.id.mini_title).getParent().getParent())
-                .setOnClickListener(v -> openFullPlayer());
+        // O vídeo pequeno também abre o player grande ao tocar
+        final View miniVideo = findViewById(R.id.mini_video);
+        miniVideo.setOnTouchListener((v, e) -> {
+            if (e.getAction() == android.view.MotionEvent.ACTION_UP) {
+                openFullPlayer();
+            }
+            return true;
+        });
         findViewById(R.id.mini_play).setOnClickListener(v -> {
             final com.google.android.exoplayer2.ExoPlayer p =
                     com.kamarguinho.supertube.player.PlayerService.peekPlayer();
@@ -527,12 +533,22 @@ public class MainActivity extends AppCompatActivity {
                 p.stop();
                 p.clearMediaItems();
             }
+            detachMini();
             findViewById(R.id.mini_player).setVisibility(View.GONE);
         });
     }
 
+    /** Solta o player do vídeo pequeno (para o player grande poder usá-lo). */
+    private void detachMini() {
+        final com.google.android.exoplayer2.ui.StyledPlayerView v = findViewById(R.id.mini_video);
+        if (v.getPlayer() != null) {
+            v.setPlayer(null);
+        }
+    }
+
     /** Volta para o player grande, sem recarregar o vídeo. */
     private void openFullPlayer() {
+        detachMini();
         startActivity(new android.content.Intent(this, PlayerActivity.class));
         overridePendingTransition(R.anim.slide_up_in, R.anim.stay);
     }
@@ -544,18 +560,24 @@ public class MainActivity extends AppCompatActivity {
         final String url = com.kamarguinho.supertube.player.PlayerService.nowUrl;
         if (p == null || url == null || p.getMediaItemCount() == 0
                 || p.getPlaybackState() == com.google.android.exoplayer2.Player.STATE_IDLE) {
+            detachMini();
             mini.setVisibility(View.GONE);
             return;
         }
         mini.setVisibility(View.VISIBLE);
-        ((TextView) findViewById(R.id.mini_title)).setText(
-                com.kamarguinho.supertube.player.PlayerService.nowTitle);
-        ((TextView) findViewById(R.id.mini_uploader)).setText(
-                com.kamarguinho.supertube.player.PlayerService.nowUploader);
+        // Mostra o vídeo de verdade tocando no quadrinho
+        final com.google.android.exoplayer2.ui.StyledPlayerView video = findViewById(R.id.mini_video);
+        if (video.getPlayer() != p) {
+            video.setPlayer(p);
+        }
+        final ImageView thumbView = findViewById(R.id.mini_thumb);
+        final boolean audio = PlayerActivity.isAudioOnly();
+        thumbView.setVisibility(audio ? View.VISIBLE : View.GONE);
+        video.setVisibility(audio ? View.GONE : View.VISIBLE);
         final String thumb = com.kamarguinho.supertube.player.PlayerService.nowThumbnail;
-        if (thumb != null && !thumb.equals(miniThumbUrl)) {
+        if (audio && thumb != null && !thumb.equals(miniThumbUrl)) {
             miniThumbUrl = thumb;
-            Glide.with(this).load(thumb).into((ImageView) findViewById(R.id.mini_thumb));
+            Glide.with(this).load(thumb).into(thumbView);
         }
         ((ImageButton) findViewById(R.id.mini_play)).setImageResource(
                 p.isPlaying() || p.getPlayWhenReady() ? R.drawable.ic_pause : R.drawable.ic_play);
@@ -568,6 +590,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         miniHandler.removeCallbacks(miniTick);
+        detachMini();
     }
 
     private long stoppedAt = 0;
