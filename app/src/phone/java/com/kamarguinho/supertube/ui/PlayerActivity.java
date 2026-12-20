@@ -399,6 +399,15 @@ public class PlayerActivity extends AppCompatActivity {
         load(url);
     }
 
+    /** Desce o player: a tela inicial mostra o miniplayer e o vídeo continua. */
+    private void minimize() {
+        if (isTaskRoot()) {
+            startActivity(new Intent(this, MainActivity.class));
+        }
+        finish();
+        overridePendingTransition(0, R.anim.slide_down_out);
+    }
+
     private boolean skipBackPush = false;
 
     /** Chamado pelo PlaybackNav (próximo/anterior vindos de qualquer lugar). */
@@ -845,6 +854,11 @@ public class PlayerActivity extends AppCompatActivity {
                                            @NonNull final android.view.MotionEvent e2,
                                            final float vx, final float vy) {
                         // Deitado: arrastar para cima mostra mais vídeos; para baixo esconde
+                        // Em pé: arrastar para baixo minimiza (vira o miniplayer, segue tocando)
+                        if (!isLandscape() && vy > 600 && Math.abs(vy) > Math.abs(vx)) {
+                            minimize();
+                            return true;
+                        }
                         if (!isLandscape() || Math.abs(vy) < Math.abs(vx) || Math.abs(vy) < 600) {
                             return false;
                         }

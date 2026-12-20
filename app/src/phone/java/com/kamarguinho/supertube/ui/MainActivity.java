@@ -14,6 +14,7 @@ import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -313,6 +314,7 @@ public class MainActivity extends AppCompatActivity {
                     !com.kamarguinho.supertube.data.AutoPlay.enabled(this));
             updateAutoplayButton();
         });
+        setupMiniPlayer();
         findViewById(R.id.blocked_channels).setOnClickListener(v ->
                 com.kamarguinho.supertube.data.BlockedChannelsUi.manage(this));
         findViewById(R.id.backup_save).setOnClickListener(v ->
@@ -487,6 +489,87 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    // ---------- Miniplayer ----------
+
+    private final android.os.Handler miniHandler =
+            new android.os.Handler(android.os.Looper.getMainLooper());
+    private String miniThumbUrl;
+
+    private final Runnable miniTick = new Runnable() {
+        @Override
+        public void run() {
+            updateMiniPlayer();
+            miniHandler.postDelayed(this, 1000);
+        }
+    };
+
+    private void setupMiniPlayer() {
+        findViewById(R.id.mini_player).setOnClickListener(v -> openFullPlayer());
+        ((View) findViewById(R.id.mini_title).getParent().getParent())
+                .setOnClickListener(v -> openFullPlayer());
+        findViewById(R.id.mini_play).setOnClickListener(v -> {
+            final com.google.android.exoplayer2.ExoPlayer p =
+                    com.kamarguinho.supertube.player.PlayerService.peekPlayer();
+            if (p != null) {
+                if (p.isPlaying()) {
+                    p.pause();
+                } else {
+                    p.play();
+                }
+                updateMiniPlayer();
+            }
+        });
+        findViewById(R.id.mini_close).setOnClickListener(v -> {
+            final com.google.android.exoplayer2.ExoPlayer p =
+                    com.kamarguinho.supertube.player.PlayerService.peekPlayer();
+            if (p != null) {
+                p.pause();
+                p.stop();
+                p.clearMediaItems();
+            }
+            findViewById(R.id.mini_player).setVisibility(View.GONE);
+        });
+    }
+
+    /** Volta para o player grande, sem recarregar o vídeo. */
+    private void openFullPlayer() {
+        startActivity(new android.content.Intent(this, PlayerActivity.class));
+        overridePendingTransition(R.anim.slide_up_in, R.anim.stay);
+    }
+
+    private void updateMiniPlayer() {
+        final View mini = findViewById(R.id.mini_player);
+        final com.google.android.exoplayer2.ExoPlayer p =
+                com.kamarguinho.supertube.player.PlayerService.peekPlayer();
+        final String url = com.kamarguinho.supertube.player.PlayerService.nowUrl;
+        if (p == null || url == null || p.getMediaItemCount() == 0
+                || p.getPlaybackState() == com.google.android.exoplayer2.Player.STATE_IDLE) {
+            mini.setVisibility(View.GONE);
+            return;
+        }
+        mini.setVisibility(View.VISIBLE);
+        ((TextView) findViewById(R.id.mini_title)).setText(
+                com.kamarguinho.supertube.player.PlayerService.nowTitle);
+        ((TextView) findViewById(R.id.mini_uploader)).setText(
+                com.kamarguinho.supertube.player.PlayerService.nowUploader);
+        final String thumb = com.kamarguinho.supertube.player.PlayerService.nowThumbnail;
+        if (thumb != null && !thumb.equals(miniThumbUrl)) {
+            miniThumbUrl = thumb;
+            Glide.with(this).load(thumb).into((ImageView) findViewById(R.id.mini_thumb));
+        }
+        ((ImageButton) findViewById(R.id.mini_play)).setImageResource(
+                p.isPlaying() || p.getPlayWhenReady() ? R.drawable.ic_pause : R.drawable.ic_play);
+        final long d = p.getDuration();
+        ((ProgressBar) findViewById(R.id.mini_progress)).setProgress(d > 0
+                ? (int) (1000 * p.getCurrentPosition() / d) : 0);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        miniHandler.removeCallbacks(miniTick);
+    }
+
     private long stoppedAt = 0;
 
     @Override
@@ -508,6 +591,8 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onResume() {
+        miniHandler.removeCallbacks(miniTick);
+        miniHandler.post(miniTick);
         super.onResume();
         // Puxa as mudanças feitas na TV (ou em outro celular)
         syncNow(false);
