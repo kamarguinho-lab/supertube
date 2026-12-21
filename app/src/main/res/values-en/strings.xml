@@ -213,4 +213,10 @@
     <string name="spotify_hint">Spotify playlist or album link</string>
     <string name="spotify_info">In Spotify: Share → Copy link. Public playlists and albums only. Songs are looked up on YouTube when played.</string>
     <string name="spotify_done">Done! \"%1$s\" with %2$d Spotify songs is in your playlists.</string>
+    <string name="import_youtube_short">Import from YouTube</string>
+    <string name="playlists_empty">No playlists yet. Create one or import from YouTube or Spotify with the buttons above.</string>
+    <string name="pl_from_youtube">YouTube playlist</string>
+    <string name="pl_songs">%1$d songs</string>
+    <string name="pl_mine">Mine</string>
+    <string name="pl_empty_play">This playlist is empty.</string>
 </resources>

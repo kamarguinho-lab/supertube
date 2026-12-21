@@ -215,4 +215,10 @@
     <string name="spotify_hint">Link da playlist ou álbum do Spotify</string>
     <string name="spotify_info">No Spotify: Compartilhar → Copiar link. Só playlists e álbuns públicos. As músicas são procuradas no YouTube na hora de tocar.</string>
     <string name="spotify_done">Pronto! \"%1$s\" com %2$d músicas do Spotify está nas suas playlists.</string>
+    <string name="import_youtube_short">Importar do YouTube</string>
+    <string name="playlists_empty">Nenhuma playlist ainda. Crie uma ou importe do YouTube ou do Spotify pelos botões acima.</string>
+    <string name="pl_from_youtube">Playlist do YouTube</string>
+    <string name="pl_songs">%1$d músicas</string>
+    <string name="pl_mine">Minha</string>
+    <string name="pl_empty_play">Essa playlist está vazia.</string>
 </resources>
