@@ -42,6 +42,41 @@ public class PlayerService extends Service {
 
     /** O que está tocando agora (mostrado na notificação). */
     public static String nowTitle = "";
+
+    private static PlayerService instance;
+    private Bitmap artBitmap;
+    private String artUrl;
+
+    /**
+     * Chamado quando muda a música/vídeo: manda título, artista e capa para o carro
+     * (Bluetooth), a tela de bloqueio e o relógio.
+     */
+    public static void metadataChanged() {
+        final PlayerService s = instance;
+        if (s == null) {
+            return;
+        }
+        s.connector.invalidateMediaSessionMetadata();
+        final String url = nowThumbnail;
+        if (url == null || url.equals(s.artUrl)) {
+            return;
+        }
+        Glide.with(s).asBitmap().load(url).into(new CustomTarget<Bitmap>(512, 512) {
+            @Override
+            public void onResourceReady(@NonNull final Bitmap resource,
+                                        @Nullable final Transition<? super Bitmap> t) {
+                if (instance == s && url.equals(nowThumbnail)) {
+                    s.artBitmap = resource;
+                    s.artUrl = url;
+                    s.connector.invalidateMediaSessionMetadata();
+                }
+            }
+
+            @Override
+            public void onLoadCleared(@Nullable final Drawable placeholder) {
+            }
+        });
+    }
     public static String nowUploader = "";
     public static String nowThumbnail = null;
     public static String nowUrl = null;
@@ -88,6 +123,42 @@ public class PlayerService extends Service {
         session.setActive(true);
         connector = new MediaSessionConnector(session);
         connector.setPlayer(p);
+        // Informações da música para o carro / fone / relógio (Bluetooth AVRCP):
+        // título, artista, duração e capa. Sem isso a multimídia do carro fica em branco.
+        connector.setMediaMetadataProvider(player -> {
+            final android.support.v4.media.MediaMetadataCompat.Builder b =
+                    new android.support.v4.media.MediaMetadataCompat.Builder()
+                            .putString(android.support.v4.media.MediaMetadataCompat
+                                    .METADATA_KEY_TITLE, nowTitle)
+                            .putString(android.support.v4.media.MediaMetadataCompat
+                                    .METADATA_KEY_DISPLAY_TITLE, nowTitle)
+                            .putString(android.support.v4.media.MediaMetadataCompat
+                                    .METADATA_KEY_ARTIST, nowUploader)
+                            .putString(android.support.v4.media.MediaMetadataCompat
+                                    .METADATA_KEY_ALBUM_ARTIST, nowUploader)
+                            .putString(android.support.v4.media.MediaMetadataCompat
+                                    .METADATA_KEY_DISPLAY_SUBTITLE, nowUploader)
+                            .putString(android.support.v4.media.MediaMetadataCompat
+                                    .METADATA_KEY_ALBUM, "SuperTube");
+            final long d = player.getDuration();
+            if (d > 0) {
+                b.putLong(android.support.v4.media.MediaMetadataCompat.METADATA_KEY_DURATION, d);
+            }
+            if (nowThumbnail != null) {
+                b.putString(android.support.v4.media.MediaMetadataCompat
+                        .METADATA_KEY_ALBUM_ART_URI, nowThumbnail);
+                b.putString(android.support.v4.media.MediaMetadataCompat
+                        .METADATA_KEY_DISPLAY_ICON_URI, nowThumbnail);
+            }
+            if (artBitmap != null && nowThumbnail != null && nowThumbnail.equals(artUrl)) {
+                b.putBitmap(android.support.v4.media.MediaMetadataCompat.METADATA_KEY_ALBUM_ART,
+                        artBitmap);
+                b.putBitmap(android.support.v4.media.MediaMetadataCompat.METADATA_KEY_ART,
+                        artBitmap);
+            }
+            return b.build();
+        });
+        instance = this;
         // Próximo/anterior no fone Bluetooth, no carro, no relógio e na tela de bloqueio
         connector.setQueueNavigator(new MediaSessionConnector.QueueNavigator() {
             @Override
@@ -217,6 +288,7 @@ public class PlayerService extends Service {
     public void onDestroy() {
         notificationManager.setPlayer(null);
         connector.setPlayer(null);
+        instance = null;
         if (player != null) {
             player.removeListener(endListener);
         }

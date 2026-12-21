@@ -456,6 +456,7 @@ public class PlayerActivity extends AppCompatActivity {
                 PlayerService.nowTitle = info.getName();
                 PlayerService.nowUploader = info.getUploaderName();
                 PlayerService.nowThumbnail = Images.best(info.getThumbnails());
+                PlayerService.metadataChanged(); // carro/Bluetooth: título e capa
                 Subtitles.select(p, currentSubtitle);
                 final long resume = History.resumePosition(c, url);
                 History.record(c, info);
@@ -516,6 +517,7 @@ public class PlayerActivity extends AppCompatActivity {
                 PlayerService.nowTitle = info.getName();
                 PlayerService.nowUploader = info.getUploaderName();
                 PlayerService.nowThumbnail = Images.best(info.getThumbnails());
+                PlayerService.metadataChanged(); // carro/Bluetooth: título e capa
                 showInfo(info);
 
                 currentSubtitle = (Subtitles.Option) r[2];
