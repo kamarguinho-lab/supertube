@@ -59,6 +59,9 @@ public final class Pagers {
         if (ForYou.QUERY.equals(query)) {
             return ForYou.pager();
         }
+        if (query != null && query.startsWith(Kids.QUERY)) {
+            return Kids.pagerFor(query);
+        }
         if (query.startsWith(Movies.QUERY)) {
             return Movies.pagerFor(query);
         }

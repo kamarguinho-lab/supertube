@@ -92,6 +92,7 @@ public class MainActivity extends AppCompatActivity {
             {"Podcasts", "podcast"},
             {"Filmes", Movies.QUERY},
             {"Séries", Series.QUERY},
+            {"Infantil", com.kamarguinho.supertube.data.Kids.QUERY},
             {"Esportes", "esportes melhores momentos"},
             {"Humor", "humor comédia"},
             {"Aprender", "como fazer tutorial"},
@@ -465,7 +466,13 @@ public class MainActivity extends AppCompatActivity {
                 final boolean movies = Movies.QUERY.equals(lastChipQuery);
                 final boolean series = Series.QUERY.equals(lastChipQuery);
                 final boolean music = Series.MUSIC.equals(lastChipQuery);
-                genreScroll.setVisibility(movies || series || music ? View.VISIBLE : View.GONE);
+                final boolean kids = com.kamarguinho.supertube.data.Kids.QUERY.equals(lastChipQuery);
+                genreScroll.setVisibility(movies || series || music || kids
+                        ? View.VISIBLE : View.GONE);
+                if (kids) {
+                    fillKidsGenres();
+                    return;
+                }
                 if (music) {
                     fillMusicGenres();
                     return;
@@ -977,6 +984,7 @@ public class MainActivity extends AppCompatActivity {
         chipsScroll.setVisibility(View.VISIBLE);
         genreScroll.setVisibility(lastChipQuery != null
                 && (lastChipQuery.startsWith(Movies.QUERY)
+                || lastChipQuery.startsWith(com.kamarguinho.supertube.data.Kids.QUERY)
                 || lastChipQuery.startsWith(Series.QUERY)
                 || lastChipQuery.startsWith(Series.MUSIC)) ? View.VISIBLE : View.GONE);
         list.setAdapter(searchAdapter);
@@ -1082,6 +1090,41 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         lastChipQuery = Series.MUSIC;
+        search(lastChipQuery);
+    }
+
+    /** Áreas da categoria Infantil (Minecraft, Roblox, LEGO, Desenhar...). */
+    private void fillKidsGenres() {
+        final String[][] source = com.kamarguinho.supertube.data.Kids.GENRES;
+        genreGroup.setOnCheckedStateChangeListener(null);
+        genreGroup.removeAllViews();
+        for (int i = 0; i <= source.length; i++) {
+            final Chip chip = (Chip) LayoutInflater.from(this)
+                    .inflate(R.layout.chip_category, genreGroup, false);
+            chip.setId(View.generateViewId());
+            if (i == 0) {
+                chip.setText(R.string.all);
+                chip.setTag(com.kamarguinho.supertube.data.Kids.QUERY);
+            } else {
+                chip.setText(com.kamarguinho.supertube.util.Lang.t(source[i - 1][0]));
+                chip.setTag(com.kamarguinho.supertube.data.Kids.genreQuery(source[i - 1][0]));
+            }
+            genreGroup.addView(chip);
+            if (i == 0) {
+                chip.setChecked(true);
+            }
+        }
+        genreGroup.setOnCheckedStateChangeListener((group, ids) -> {
+            if (ids.isEmpty()) {
+                return;
+            }
+            final Chip chip = group.findViewById(ids.get(0));
+            if (chip != null) {
+                lastChipQuery = (String) chip.getTag();
+                search(lastChipQuery);
+            }
+        });
+        lastChipQuery = com.kamarguinho.supertube.data.Kids.QUERY;
         search(lastChipQuery);
     }
 

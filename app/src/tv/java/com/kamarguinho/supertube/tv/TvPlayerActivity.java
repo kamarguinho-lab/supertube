@@ -259,6 +259,7 @@ public class TvPlayerActivity extends AppCompatActivity {
                     return;
                 }
                 progress.setVisibility(View.GONE);
+                com.kamarguinho.supertube.data.Kids.markUnplayable(url, error);
                 titleView.setText(getString(R.string.error_prefix, Images.errorMessage(error)));
             }
         });

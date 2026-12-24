@@ -138,6 +138,9 @@ public final class BlockedChannels {
     }
 
     public static boolean isBlocked(final InfoItem item) {
+        if (Kids.isBlocked(item)) {
+            return true; // infantil bloqueado pelo YouTube: não toca, então nem mostra
+        }
         if (item instanceof StreamInfoItem) {
             final StreamInfoItem s = (StreamInfoItem) item;
             return isBlocked(s.getUploaderName(), s.getUploaderUrl());

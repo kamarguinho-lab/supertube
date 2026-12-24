@@ -76,7 +76,7 @@ public class TvMainActivity extends AppCompatActivity {
             {"Séries", com.kamarguinho.supertube.data.Series.QUERY},
             {"Esportes", "esportes melhores momentos"},
             {"Humor", "humor comédia"},
-            {"Infantil", "desenho infantil"},
+            {"Infantil", com.kamarguinho.supertube.data.Kids.QUERY},
             {"Tecnologia", "tecnologia review"},
             {"Culinária", "receita fácil"},
     };
@@ -114,6 +114,7 @@ public class TvMainActivity extends AppCompatActivity {
     private final List<TextView> chips = new ArrayList<>();
     private TvAdapters.RowsAdapter rowsAdapter;
     private final TvAdapters.RowsAdapter moviesRows = new TvAdapters.RowsAdapter();
+    private final TvAdapters.RowsAdapter kidsRows = new TvAdapters.RowsAdapter();
     private final TvAdapters.SeriesRowsAdapter seriesRows = new TvAdapters.SeriesRowsAdapter();
     private final TvAdapters.SeriesRowsAdapter musicRows = new TvAdapters.SeriesRowsAdapter();
     private final TvAdapters.VideoAdapter categoryGrid = new TvAdapters.VideoAdapter(true);
@@ -485,6 +486,22 @@ public class TvMainActivity extends AppCompatActivity {
                                     com.kamarguinho.supertube.data.Series.genreQuery(g[0]))));
                 }
                 seriesRows.set(rows);
+            }
+            progress.setVisibility(View.GONE);
+            message.setVisibility(View.GONE);
+            return;
+        }
+        if (com.kamarguinho.supertube.data.Kids.QUERY.equals(CATEGORIES[index][1])) {
+            // Infantil: uma fileira por área (Minecraft, Roblox, LEGO, Desenhar...)
+            homeList.setLayoutManager(new LinearLayoutManager(this));
+            homeList.setAdapter(kidsRows);
+            if (kidsRows.size() == 0) {
+                final List<TvAdapters.Row> rows = new ArrayList<>();
+                for (final String[] g : com.kamarguinho.supertube.data.Kids.GENRES) {
+                    rows.add(new TvAdapters.Row(com.kamarguinho.supertube.util.Lang.t(g[0]),
+                            Pagers.forQuery(com.kamarguinho.supertube.data.Kids.genreQuery(g[0]))));
+                }
+                kidsRows.set(rows);
             }
             progress.setVisibility(View.GONE);
             message.setVisibility(View.GONE);

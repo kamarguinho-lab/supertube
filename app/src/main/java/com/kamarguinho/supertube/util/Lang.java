@@ -143,6 +143,14 @@ public final class Lang {
         // Categorias
         put("Em alta", "Trending");
         put("Para você", "For you");
+        put("Infantil", "Kids");
+        put("Jogos", "Games");
+        put("Desenhar", "Drawing");
+        put("Slime e DIY", "Slime & DIY");
+        put("Animais", "Animals");
+        put("Ciência", "Science");
+        put("Mágica", "Magic");
+        put("Curiosidades", "Fun facts");
         put("Tudo", "All");
         put("Música", "Music");
         put("Jogos", "Gaming");
