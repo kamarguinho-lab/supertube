@@ -174,7 +174,7 @@ public class MainActivity extends AppCompatActivity {
                     });
 
     private void startVoice() {
-        final String lang = com.kamarguinho.supertube.util.Lang.english() ? "en-US" : "pt-BR";
+        final String lang = com.kamarguinho.supertube.util.Lang.voiceTag();
         try {
             voiceLauncher.launch(new android.content.Intent(
                     android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -182,6 +182,9 @@ public class MainActivity extends AppCompatActivity {
                             android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                     .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, lang)
                     .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE,
+                            true)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1)
                     .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT,
                             getString(R.string.tv_voice)));
         } catch (final android.content.ActivityNotFoundException e) {

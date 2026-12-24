@@ -43,7 +43,7 @@
     <string name="subs_count">%1$s de inscritos</string>
     <string name="videos">Vídeos</string>
     <string name="tv_new_from_subs">Novos das suas inscrições</string>
-    <string name="tv_voice">Pesquisar por voz</string>
+    <string name="tv_voice">Fale o que quer buscar (em português)</string>
     <string name="tv_no_voice">Esta TV não tem pesquisa por voz. Use o teclado da tela.</string>
     <string name="tv_no_subscriptions">Você ainda não segue nenhum canal.\n\nSegure o botão OK num vídeo para abrir o canal e toque em Inscrever-se.</string>
     <string name="tv_no_favorites">Nenhum favorito ainda.\n\nDurante um vídeo, aperte o botão Menu do controle para favoritar.</string>

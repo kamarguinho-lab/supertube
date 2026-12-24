@@ -41,7 +41,7 @@
     <string name="subs_count">%1$s subscribers</string>
     <string name="videos">Videos</string>
     <string name="tv_new_from_subs">New from your subscriptions</string>
-    <string name="tv_voice">Voice search</string>
+    <string name="tv_voice">Say what you want to find (in English)</string>
     <string name="tv_no_voice">This TV has no voice search. Use the on-screen keyboard.</string>
     <string name="tv_no_subscriptions">You don\'t follow any channel yet.\n\nHold OK on a video to open the channel and select Subscribe.</string>
     <string name="tv_no_favorites">No favorites yet.\n\nWhile watching, press the Menu button on the remote to favorite.</string>

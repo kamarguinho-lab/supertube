@@ -52,6 +52,25 @@ public final class Lang {
         return english;
     }
 
+    /**
+     * Idioma da busca por voz: o idioma em que o app está (português ou inglês),
+     * com o sotaque/região do aparelho (ex.: en-IE na Irlanda, pt-BR no Brasil).
+     * Assim o que se fala aparece escrito certo na barra de busca.
+     */
+    public static String voiceTag() {
+        final Locale device = android.content.res.Resources.getSystem().getConfiguration()
+                .getLocales().get(0);
+        final String country = device.getCountry() == null ? "" : device.getCountry();
+        if (english) {
+            // Inglês com a região do aparelho quando for um país de língua inglesa
+            final java.util.Set<String> en = new java.util.HashSet<>(java.util.Arrays.asList(
+                    "IE", "GB", "US", "CA", "AU", "NZ", "ZA", "IN"));
+            return "en-" + (en.contains(country) ? country : "US");
+        }
+        // Português: de Portugal se o aparelho estiver em pt-PT; senão do Brasil
+        return "pt-" + ("PT".equals(country) && "pt".equals(device.getLanguage()) ? "PT" : "BR");
+    }
+
     public static Locale locale() {
         return english ? Locale.ENGLISH : Locale.forLanguageTag("pt-BR");
     }

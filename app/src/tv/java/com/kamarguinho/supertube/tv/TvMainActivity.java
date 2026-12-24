@@ -642,14 +642,14 @@ public class TvMainActivity extends AppCompatActivity {
      * para falar e pausar, e várias possibilidades do que foi dito.
      */
     private void startVoice() {
-        final String lang = com.kamarguinho.supertube.util.Lang.english() ? "en-US" : "pt-BR";
+        final String lang = com.kamarguinho.supertube.util.Lang.voiceTag();
         try {
             voiceLauncher.launch(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                             RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
                     .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang)
-                    .putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false)
+                    .putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, true)
                     .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 6)
                     .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 2000L)
                     .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS,
