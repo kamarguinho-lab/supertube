@@ -231,4 +231,5 @@
         <item quantity="one">%d reply</item>
         <item quantity="other">%d replies</item>
     </plurals>
+    <string name="news_country">News from which country?</string>
 </resources>

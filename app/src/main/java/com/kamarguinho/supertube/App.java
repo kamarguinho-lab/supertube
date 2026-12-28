@@ -25,6 +25,7 @@ public class App extends Application {
         com.kamarguinho.supertube.data.BlockedChannels.init(this);
         com.kamarguinho.supertube.data.ForYou.init(this);
         com.kamarguinho.supertube.data.Kids.init(this);
+        com.kamarguinho.supertube.data.News.init(this);
         NewPipe.init(DownloaderImpl.getInstance(),
                 Localization.fromLocale(locale),
                 new ContentCountry(country));

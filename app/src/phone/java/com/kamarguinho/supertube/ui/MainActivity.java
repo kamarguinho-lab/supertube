@@ -87,7 +87,7 @@ public class MainActivity extends AppCompatActivity {
             {"Em alta", Trending.QUERY},
             {"Música", Series.MUSIC},
             {"Jogos", "games gameplay"},
-            {"Notícias", "notícias hoje"},
+            {"Notícias", com.kamarguinho.supertube.data.News.QUERY},
             {"Ao vivo", "ao vivo agora"},
             {"Podcasts", "podcast"},
             {"Filmes", Movies.QUERY},
@@ -467,8 +467,14 @@ public class MainActivity extends AppCompatActivity {
                 final boolean series = Series.QUERY.equals(lastChipQuery);
                 final boolean music = Series.MUSIC.equals(lastChipQuery);
                 final boolean kids = com.kamarguinho.supertube.data.Kids.QUERY.equals(lastChipQuery);
-                genreScroll.setVisibility(movies || series || music || kids
+                final boolean news = com.kamarguinho.supertube.data.News.QUERY
+                        .equals(lastChipQuery);
+                genreScroll.setVisibility(movies || series || music || kids || news
                         ? View.VISIBLE : View.GONE);
+                if (news) {
+                    fillNewsTopics();
+                    return;
+                }
                 if (kids) {
                     fillKidsGenres();
                     return;
@@ -985,6 +991,7 @@ public class MainActivity extends AppCompatActivity {
         genreScroll.setVisibility(lastChipQuery != null
                 && (lastChipQuery.startsWith(Movies.QUERY)
                 || lastChipQuery.startsWith(com.kamarguinho.supertube.data.Kids.QUERY)
+                || lastChipQuery.startsWith(com.kamarguinho.supertube.data.News.QUERY)
                 || lastChipQuery.startsWith(Series.QUERY)
                 || lastChipQuery.startsWith(Series.MUSIC)) ? View.VISIBLE : View.GONE);
         list.setAdapter(searchAdapter);
@@ -1094,6 +1101,62 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Áreas da categoria Infantil (Minecraft, Roblox, LEGO, Desenhar...). */
+    /** Notícias: primeiro o país (toque para trocar), depois um chip por assunto. */
+    private void fillNewsTopics() {
+        final String[][] topics = com.kamarguinho.supertube.data.News.TOPICS;
+        genreGroup.setOnCheckedStateChangeListener(null);
+        genreGroup.removeAllViews();
+        final Chip country = (Chip) LayoutInflater.from(this)
+                .inflate(R.layout.chip_category, genreGroup, false);
+        country.setId(View.generateViewId());
+        country.setCheckable(false);
+        country.setText("\uD83D\uDCCD " + com.kamarguinho.supertube.data.News.countryName()
+                + "  \u25BE");
+        country.setOnClickListener(v -> chooseNewsCountry());
+        genreGroup.addView(country);
+        for (int i = 0; i < topics.length; i++) {
+            final Chip chip = (Chip) LayoutInflater.from(this)
+                    .inflate(R.layout.chip_category, genreGroup, false);
+            chip.setId(View.generateViewId());
+            chip.setText(com.kamarguinho.supertube.util.Lang.t(topics[i][0]));
+            chip.setTag(i == 0 ? com.kamarguinho.supertube.data.News.QUERY
+                    : com.kamarguinho.supertube.data.News.topicQuery(topics[i][0]));
+            genreGroup.addView(chip);
+            if (i == 0) {
+                chip.setChecked(true);
+            }
+        }
+        genreGroup.setOnCheckedStateChangeListener((group, ids) -> {
+            if (ids.isEmpty()) {
+                return;
+            }
+            final Chip chip = group.findViewById(ids.get(0));
+            if (chip != null && chip.getTag() != null) {
+                lastChipQuery = (String) chip.getTag();
+                search(lastChipQuery);
+            }
+        });
+        lastChipQuery = com.kamarguinho.supertube.data.News.QUERY;
+        search(lastChipQuery);
+    }
+
+    private void chooseNewsCountry() {
+        final String[][] cs = com.kamarguinho.supertube.data.News.COUNTRIES;
+        final String[] names = new String[cs.length];
+        for (int i = 0; i < cs.length; i++) {
+            names[i] = com.kamarguinho.supertube.util.Lang.t(cs[i][0]);
+        }
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.news_country)
+                .setSingleChoiceItems(names, com.kamarguinho.supertube.data.News.country(),
+                        (d, which) -> {
+                            com.kamarguinho.supertube.data.News.setCountry(which);
+                            d.dismiss();
+                            fillNewsTopics();
+                        })
+                .show();
+    }
+
     private void fillKidsGenres() {
         final String[][] source = com.kamarguinho.supertube.data.Kids.GENRES;
         genreGroup.setOnCheckedStateChangeListener(null);

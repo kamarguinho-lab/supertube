@@ -69,7 +69,7 @@ public class TvMainActivity extends AppCompatActivity {
             {"Tudo", null},
             {"Música", com.kamarguinho.supertube.data.Series.MUSIC},
             {"Jogos", "games gameplay"},
-            {"Notícias", "notícias hoje"},
+            {"Notícias", com.kamarguinho.supertube.data.News.QUERY},
             {"Ao vivo", "ao vivo agora"},
             {"Podcasts", "podcast"},
             {"Filmes", Movies.QUERY},
@@ -88,7 +88,7 @@ public class TvMainActivity extends AppCompatActivity {
             {"Música", "música"},
             {"Ao vivo", "ao vivo agora"},
             {"Jogos", "games gameplay"},
-            {"Notícias", "notícias hoje"},
+            {"Notícias", com.kamarguinho.supertube.data.News.QUERY},
             {"Podcasts", "podcast"},
             {"Filmes completos", Movies.QUERY},
             {"Esportes", "esportes melhores momentos"},
@@ -115,6 +115,7 @@ public class TvMainActivity extends AppCompatActivity {
     private TvAdapters.RowsAdapter rowsAdapter;
     private final TvAdapters.RowsAdapter moviesRows = new TvAdapters.RowsAdapter();
     private final TvAdapters.RowsAdapter kidsRows = new TvAdapters.RowsAdapter();
+    private final TvAdapters.RowsAdapter newsRows = new TvAdapters.RowsAdapter();
     private final TvAdapters.SeriesRowsAdapter seriesRows = new TvAdapters.SeriesRowsAdapter();
     private final TvAdapters.SeriesRowsAdapter musicRows = new TvAdapters.SeriesRowsAdapter();
     private final TvAdapters.VideoAdapter categoryGrid = new TvAdapters.VideoAdapter(true);
@@ -486,6 +487,24 @@ public class TvMainActivity extends AppCompatActivity {
                                     com.kamarguinho.supertube.data.Series.genreQuery(g[0]))));
                 }
                 seriesRows.set(rows);
+            }
+            progress.setVisibility(View.GONE);
+            message.setVisibility(View.GONE);
+            return;
+        }
+        if (com.kamarguinho.supertube.data.News.QUERY.equals(CATEGORIES[index][1])) {
+            // Notícias: uma fileira por assunto (Principais, Futebol, Eleições, Política...)
+            homeList.setLayoutManager(new LinearLayoutManager(this));
+            homeList.setAdapter(newsRows);
+            if (newsRows.size() == 0) {
+                final List<TvAdapters.Row> rows = new ArrayList<>();
+                final String place = com.kamarguinho.supertube.data.News.countryName();
+                for (final String[] t : com.kamarguinho.supertube.data.News.TOPICS) {
+                    rows.add(new TvAdapters.Row(com.kamarguinho.supertube.util.Lang.t(t[0])
+                            + " \u00b7 " + place,
+                            Pagers.forQuery(com.kamarguinho.supertube.data.News.topicQuery(t[0]))));
+                }
+                newsRows.set(rows);
             }
             progress.setVisibility(View.GONE);
             message.setVisibility(View.GONE);

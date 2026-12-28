@@ -142,6 +142,29 @@ public final class Lang {
     static {
         // Categorias
         put("Em alta", "Trending");
+        // Notícias: assuntos e países
+        put("Principais", "Top stories");
+        put("Futebol", "Football");
+        put("Eleições", "Elections");
+        put("Política", "Politics");
+        put("Economia", "Economy");
+        put("Internacional", "World");
+        put("Polícia", "Crime");
+        put("Saúde", "Health");
+        put("Famosos", "Celebrities");
+        put("Tempo", "Weather");
+        put("Brasil", "Brazil");
+        put("Irlanda", "Ireland");
+        put("Reino Unido", "United Kingdom");
+        put("Estados Unidos", "United States");
+        put("Canadá", "Canada");
+        put("Itália", "Italy");
+        put("Espanha", "Spain");
+        put("México", "Mexico");
+        put("França", "France");
+        put("Alemanha", "Germany");
+        put("Mundo", "World");
+
         put("Para você", "For you");
         put("Infantil", "Kids");
         put("Jogos", "Games");
