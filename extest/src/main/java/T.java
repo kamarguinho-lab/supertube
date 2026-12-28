@@ -1,13 +1,14 @@
 import okhttp3.*;
 import org.schabi.newpipe.extractor.*;
-import org.schabi.newpipe.extractor.downloader.*;
 import org.schabi.newpipe.extractor.localization.*;
+import org.schabi.newpipe.extractor.search.*;
 import org.schabi.newpipe.extractor.stream.*;
 import java.util.*;
+import java.time.*;
 
 public class T {
     static OkHttpClient c = new OkHttpClient();
-    static class D extends Downloader {
+    static class D extends org.schabi.newpipe.extractor.downloader.Downloader {
         public org.schabi.newpipe.extractor.downloader.Response execute(org.schabi.newpipe.extractor.downloader.Request r) throws java.io.IOException {
             RequestBody b = r.dataToSend() == null ? null : RequestBody.create(r.dataToSend());
             okhttp3.Request.Builder rb = new okhttp3.Request.Builder().method(r.httpMethod(), b).url(r.url())
@@ -19,20 +20,28 @@ public class T {
             }
         }
     }
-    public static void main(String[] a) {
+    public static void main(String[] a) throws Exception {
         NewPipe.init(new D(), new Localization("pt", "BR"), new ContentCountry("IE"));
-        for (String id : new String[]{"dQw4w9WgXcQ", "aAkMkVFwAoo", "kJQP7kiw5Fk", "9bZkp7q19f0"}) {
+        String[] qs = {"notícias Brasil hoje", "notícias futebol Brasil hoje", "notícias eleições Brasil hoje",
+            "notícias política Brasil hoje", "Ireland news today", "Ireland football news today",
+            "Ireland election news today", "notizie politica Italia oggi", "notícias previsão do tempo Brasil hoje",
+            "notícias famosos Brasil hoje", "notícias mundo hoje"};
+        StreamingService yt = ServiceList.YouTube;
+        for (String q : qs) {
             try {
-                StreamInfo i = StreamInfo.getInfo("https://www.youtube.com/watch?v=" + id);
-                String u = i.getVideoOnlyStreams().isEmpty() ? "-" : i.getVideoOnlyStreams().get(0).getContent();
-                okhttp3.Response r = c.newCall(new okhttp3.Request.Builder().url(u + "&range=0-5000")
-                    .header("User-Agent", org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.isVisionOsStreamingUrl(u)
-                        ? org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper.getVisionOsUserAgent(null) : "Mozilla/5.0").build()).execute();
-                System.out.println("OK " + id + " videoOnly=" + i.getVideoOnlyStreams().size() + " audio=" + i.getAudioStreams().size() + " http=" + r.code());
-                r.close();
-            } catch (Throwable e) {
-                System.out.println("FALHA " + id + " " + e);
-            }
+                SearchInfo i = SearchInfo.getInfo(yt, yt.getSearchQHFactory().fromQuery(q, Collections.singletonList("videos"), ""));
+                int tot = 0, ok = 0; List<String> sample = new ArrayList<>();
+                for (InfoItem it : i.getRelatedItems()) {
+                    if (!(it instanceof StreamInfoItem)) continue;
+                    StreamInfoItem s = (StreamInfoItem) it; tot++;
+                    boolean old = false;
+                    try { old = s.getUploadDate() != null && s.getUploadDate().offsetDateTime().isBefore(OffsetDateTime.now().minusDays(10)); } catch (Exception e) {}
+                    boolean pass = !s.isShortFormContent() && !(s.getDuration() > 0 && s.getDuration() < 45) && !old;
+                    if (pass) { ok++; if (sample.size() < 3) sample.add(s.getTextualUploadDate() + " | " + s.getName()); }
+                }
+                System.out.println("== " + q + " : " + ok + "/" + tot);
+                for (String x : sample) System.out.println("   " + x);
+            } catch (Exception e) { System.out.println("== " + q + " ERRO " + e); }
         }
     }
 }
