@@ -24,6 +24,22 @@
             app:unplayed_color="#33FFFFFF"
             app:show_buffering="when_playing" />
 
+        <!-- Segurar o dedo no vídeo: acelera para 2x enquanto segura -->
+        <TextView
+            android:id="@+id/speed_hold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/seek_indicator_bg"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="6dp"
+            android:text="2x  ▶▶"
+            android:textColor="@android:color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/seek_left"
             android:layout_width="wrap_content"
@@ -402,6 +418,15 @@
                         android:layout_marginEnd="8dp"
                         android:text="@string/quality"
                         app:icon="@drawable/ic_settings" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/speed"
+                        style="@style/Pill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:text="@string/speed"
+                        app:icon="@drawable/ic_speed" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/subtitles"

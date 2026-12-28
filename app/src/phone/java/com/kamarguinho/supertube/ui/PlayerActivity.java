@@ -285,6 +285,8 @@ public class PlayerActivity extends AppCompatActivity {
         });
         findViewById(R.id.subtitles).setOnClickListener(v -> chooseSubtitle());
         findViewById(R.id.quality).setOnClickListener(v -> chooseQuality());
+        findViewById(R.id.speed).setOnClickListener(v -> chooseSpeed());
+        updateSpeedLabel();
         findViewById(R.id.audio_dub).setOnClickListener(v -> chooseAudio());
         setupQueueAndChapters();
         findViewById(R.id.save_playlist).setOnClickListener(v -> {
@@ -307,6 +309,7 @@ public class PlayerActivity extends AppCompatActivity {
         list.setAdapter(related);
 
         player = PlayerService.getPlayer(this);
+        applySpeed(chosenSpeed);
         player.addListener(errorListener);
         Recovery.install(this, player);
         player.addListener(screenListener);
@@ -682,9 +685,10 @@ public class PlayerActivity extends AppCompatActivity {
                 findViewById(R.id.save_playlist).performClick());
         findViewById(R.id.land_share).setOnClickListener(v -> share());
         findViewById(R.id.land_more).setOnClickListener(v -> {
-            final int[] ids = {R.id.quality, R.id.subtitles, R.id.audio_dub, R.id.audio_only,
+            final int[] ids = {R.id.quality, R.id.speed, R.id.subtitles, R.id.audio_dub, R.id.audio_only,
                     R.id.download};
-            final String[] labels = {getString(R.string.quality), getString(R.string.subtitles),
+            final String[] labels = {getString(R.string.quality), getString(R.string.speed),
+                    getString(R.string.subtitles),
                     getString(R.string.audio_dub), getString(R.string.audio_only),
                     getString(R.string.download)};
             new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
@@ -898,6 +902,11 @@ public class PlayerActivity extends AppCompatActivity {
                     }
 
                     @Override
+                    public void onLongPress(@NonNull final android.view.MotionEvent e) {
+                        startHoldSpeed();
+                    }
+
+                    @Override
                     public boolean onDoubleTap(@NonNull final android.view.MotionEvent e) {
                         final float x = e.getX();
                         final float w = playerView.getWidth();
@@ -918,8 +927,80 @@ public class PlayerActivity extends AppCompatActivity {
         playerView.setControllerShowTimeoutMs(5000);
         playerView.setOnTouchListener((v, event) -> {
             detector.onTouchEvent(event);
+            final int a = event.getActionMasked();
+            if (a == android.view.MotionEvent.ACTION_UP
+                    || a == android.view.MotionEvent.ACTION_CANCEL) {
+                stopHoldSpeed();
+            }
             return true;
         });
+    }
+
+    // ---- Velocidade ----
+
+    private static final float[] SPEEDS = {0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f,
+            3f, 4f, 5f};
+    /** Velocidade escolhida; segurar o dedo só muda por um tempo e volta para esta. */
+    private static float chosenSpeed = 1f;
+    private boolean holdingSpeed;
+
+    private static String speedText(final float s) {
+        return (s == (int) s ? String.valueOf((int) s) : String.valueOf(s)) + "x";
+    }
+
+    private void applySpeed(final float s) {
+        if (player != null) {
+            player.setPlaybackParameters(new com.google.android.exoplayer2.PlaybackParameters(s));
+        }
+    }
+
+    private void updateSpeedLabel() {
+        final TextView b = findViewById(R.id.speed);
+        if (b != null) {
+            b.setText(getString(R.string.speed) + " \u00b7 " + speedText(chosenSpeed));
+        }
+    }
+
+    private void chooseSpeed() {
+        final String[] labels = new String[SPEEDS.length];
+        int checked = 3;
+        for (int i = 0; i < SPEEDS.length; i++) {
+            labels[i] = SPEEDS[i] == 1f ? getString(R.string.speed_normal) + " (1x)"
+                    : speedText(SPEEDS[i]);
+            if (SPEEDS[i] == chosenSpeed) {
+                checked = i;
+            }
+        }
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.speed)
+                .setSingleChoiceItems(labels, checked, (d, which) -> {
+                    chosenSpeed = SPEEDS[which];
+                    applySpeed(chosenSpeed);
+                    updateSpeedLabel();
+                    d.dismiss();
+                })
+                .show();
+    }
+
+    /** Segurar o dedo no vídeo: 2x enquanto segura, como no YouTube. */
+    private void startHoldSpeed() {
+        if (player == null || !player.isPlaying() || chosenSpeed >= 2f) {
+            return;
+        }
+        holdingSpeed = true;
+        applySpeed(2f);
+        playerView.hideController();
+        findViewById(R.id.speed_hold).setVisibility(View.VISIBLE);
+        playerView.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS);
+    }
+
+    private void stopHoldSpeed() {
+        if (!holdingSpeed) {
+            return;
+        }
+        holdingSpeed = false;
+        applySpeed(chosenSpeed);
+        findViewById(R.id.speed_hold).setVisibility(View.GONE);
     }
 
     /**
@@ -1472,6 +1553,7 @@ public class PlayerActivity extends AppCompatActivity {
 
     @Override
     protected void onPause() {
+        stopHoldSpeed();
         saveProgress();
         super.onPause();
     }

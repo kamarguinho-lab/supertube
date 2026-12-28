@@ -221,4 +221,6 @@
     <string name="pl_songs">%1$d músicas</string>
     <string name="pl_mine">Minha</string>
     <string name="pl_empty_play">Essa playlist está vazia.</string>
+    <string name="speed">Velocidade</string>
+    <string name="speed_normal">Normal</string>
 </resources>
