@@ -38,7 +38,7 @@ public final class News {
             {"Irlanda", "en", "Ireland", "IE"},
             {"Reino Unido", "en", "UK", "GB"},
             {"Estados Unidos", "en", "US", "US"},
-            {"Canadá", "en", "Canada", "CA"},
+            {"Canadá", "en", "Canadian", "CA"},
             {"Itália", "it", "Italia", "IT"},
             {"Espanha", "es", "España", "ES"},
             {"Argentina", "es", "Argentina", "AR"},
@@ -143,29 +143,40 @@ public final class News {
                 topic = t[1 + li];
             }
         }
+        // Nos EUA e Canadá futebol é "soccer"
+        if ("football".equals(topic) && ("US".equals(c[3]) || "CA".equals(c[3]))) {
+            topic = "soccer";
+        }
+        // Irlanda: "Ireland football" traz programa americano; a liga irlandesa é certeira
+        String place = world ? "" : c[2];
+        if ("football".equals(topic) && "IE".equals(c[3])) {
+            topic = "League of Ireland";
+            place = "";
+        }
+        // "hoje" só nas principais; nos assuntos o filtro de data já garante que é recente
+        final boolean top = topicName.equals(TOPICS[0][0]);
         if (world && topic.isEmpty()) {
             topic = Lang.english() ? "world" : "mundo";
         }
-        final String place = world ? "" : c[2];
         final String q;
         switch (lang) {
             case "en":
-                q = place + " " + topic + " news today";
+                q = place + " " + topic + " news" + (top ? " today" : "");
                 break;
             case "it":
-                q = "notizie " + topic + " " + place + " oggi";
+                q = "notizie " + topic + " " + place + (top ? " oggi" : "");
                 break;
             case "es":
-                q = "noticias " + topic + " " + place + " hoy";
+                q = "noticias " + topic + " " + place + (top ? " hoy" : "");
                 break;
             case "fr":
-                q = "actualités " + topic + " " + place + " aujourd'hui";
+                q = "actualités " + topic + " " + place + (top ? " aujourd'hui" : "");
                 break;
             case "de":
-                q = "Nachrichten " + topic + " " + place + " heute";
+                q = "Nachrichten " + topic + " " + place + (top ? " heute" : "");
                 break;
             default:
-                q = "notícias " + topic + " " + place + " hoje";
+                q = "notícias " + topic + " " + place + (top ? " hoje" : "");
                 break;
         }
         return q.replaceAll("\\s+", " ").trim();
@@ -176,11 +187,12 @@ public final class News {
         if (q.startsWith(QUERY + ":")) {
             topic = q.substring(QUERY.length() + 1);
         }
-        return new NewsPager(searchText(topic));
+        // Principais: até 7 dias. Assuntos (eleição, política...): até 30 dias
+        return new NewsPager(searchText(topic), topic.equals(TOPICS[0][0]) ? 7 : 30);
     }
 
-    /** É notícia de verdade? Recente (até 10 dias), não é Short, não é desenho/música/jogo. */
-    static boolean accept(final StreamInfoItem s) {
+    /** É notícia de verdade? Recente, não é Short, não é desenho/música/jogo. */
+    static boolean accept(final StreamInfoItem s, final int days) {
         if (s.isShortFormContent() || (s.getDuration() > 0 && s.getDuration() < 45)) {
             return false;
         }
@@ -193,7 +205,7 @@ public final class News {
         try {
             if (s.getUploadDate() != null) {
                 final OffsetDateTime d = s.getUploadDate().offsetDateTime();
-                if (d.isBefore(OffsetDateTime.now().minusDays(10))) {
+                if (d.isBefore(OffsetDateTime.now().minusDays(days))) {
                     return false;
                 }
             }
@@ -206,13 +218,15 @@ public final class News {
     /** Busca só de vídeos, filtrada; quando a busca acaba, acaba (sem "relacionados"). */
     static final class NewsPager implements Pagers.Pager {
         private final String query;
+        private final int days;
         private final Set<String> seen = new HashSet<>();
         private SearchQueryHandler handler;
         private Page page;
         private boolean started;
 
-        NewsPager(final String query) {
+        NewsPager(final String query, final int days) {
             this.query = query;
+            this.days = days;
         }
 
         @Override
@@ -242,7 +256,7 @@ public final class News {
         }
 
         private List<StreamInfoItem> keep(final List<? extends InfoItem> items) {
-            return Pagers.streams(items, seen, News::accept);
+            return Pagers.streams(items, seen, s -> accept(s, days));
         }
 
         @Override
