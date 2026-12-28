@@ -22,10 +22,8 @@ public class T {
     }
     public static void main(String[] a) throws Exception {
         NewPipe.init(new D(), new Localization("pt", "BR"), new ContentCountry("IE"));
-        String[] qs = {"notícias Brasil hoje", "notícias futebol Brasil hoje", "notícias eleições Brasil hoje",
-            "notícias política Brasil hoje", "Ireland news today", "Ireland football news today",
-            "Ireland election news today", "notizie politica Italia oggi", "notícias previsão do tempo Brasil hoje",
-            "notícias famosos Brasil hoje", "notícias mundo hoje"};
+        String[] qs = {"notícias eleições Brasil", "notícias política Brasil", "Irish news today", "Irish football news",
+            "Irish politics news", "Irish election news", "UK politics news", "US soccer news", "notizie politica Italia", "noticias fútbol España"};
         StreamingService yt = ServiceList.YouTube;
         for (String q : qs) {
             try {
@@ -35,7 +33,7 @@ public class T {
                     if (!(it instanceof StreamInfoItem)) continue;
                     StreamInfoItem s = (StreamInfoItem) it; tot++;
                     boolean old = false;
-                    try { old = s.getUploadDate() != null && s.getUploadDate().offsetDateTime().isBefore(OffsetDateTime.now().minusDays(10)); } catch (Exception e) {}
+                    try { old = s.getUploadDate() != null && s.getUploadDate().offsetDateTime().isBefore(OffsetDateTime.now().minusDays(30)); } catch (Exception e) {}
                     boolean pass = !s.isShortFormContent() && !(s.getDuration() > 0 && s.getDuration() < 45) && !old;
                     if (pass) { ok++; if (sample.size() < 3) sample.add(s.getTextualUploadDate() + " | " + s.getName()); }
                 }
