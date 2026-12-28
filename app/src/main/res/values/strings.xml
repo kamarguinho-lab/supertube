@@ -223,4 +223,14 @@
     <string name="pl_empty_play">Essa playlist está vazia.</string>
     <string name="speed">Velocidade</string>
     <string name="speed_normal">Normal</string>
+    <string name="comments">Comentários</string>
+    <string name="comments_disabled">Os comentários estão desativados neste vídeo</string>
+    <string name="comments_pinned">📌 Fixado</string>
+    <string name="comments_edited">(editado)</string>
+    <string name="comments_hide_replies">Ocultar respostas</string>
+    <string name="loading_short">Carregando…</string>
+    <plurals name="comments_replies">
+        <item quantity="one">%d resposta</item>
+        <item quantity="other">%d respostas</item>
+    </plurals>
 </resources>

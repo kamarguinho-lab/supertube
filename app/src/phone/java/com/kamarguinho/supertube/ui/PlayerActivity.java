@@ -273,6 +273,7 @@ public class PlayerActivity extends AppCompatActivity {
         meta = findViewById(R.id.meta);
         uploaderSubs = findViewById(R.id.uploader_subs);
         description = findViewById(R.id.description);
+        comments = new Comments(this, findViewById(R.id.comments_card));
         description.setOnClickListener(v -> toggleDescription());
         title.setOnClickListener(v -> toggleDescription());
         findViewById(R.id.share).setOnClickListener(v -> share());
@@ -685,9 +686,11 @@ public class PlayerActivity extends AppCompatActivity {
                 findViewById(R.id.save_playlist).performClick());
         findViewById(R.id.land_share).setOnClickListener(v -> share());
         findViewById(R.id.land_more).setOnClickListener(v -> {
-            final int[] ids = {R.id.quality, R.id.speed, R.id.subtitles, R.id.audio_dub, R.id.audio_only,
+            final int[] ids = {R.id.comments_card, R.id.quality, R.id.speed, R.id.subtitles,
+                    R.id.audio_dub, R.id.audio_only,
                     R.id.download};
-            final String[] labels = {getString(R.string.quality), getString(R.string.speed),
+            final String[] labels = {getString(R.string.comments),
+                    getString(R.string.quality), getString(R.string.speed),
                     getString(R.string.subtitles),
                     getString(R.string.audio_dub), getString(R.string.audio_only),
                     getString(R.string.download)};
@@ -1166,7 +1169,14 @@ public class PlayerActivity extends AppCompatActivity {
         super.onStop();
     }
 
+    private Comments comments;
+    private String commentsUrl;
+
     private void showInfo(final StreamInfo info) {
+        if (comments != null && !info.getUrl().equals(commentsUrl)) {
+            commentsUrl = info.getUrl();
+            comments.load(commentsUrl);
+        }
         showQueueAndChapters(info);
         relatedPlayer.setHasNext(!info.getRelatedItems().isEmpty());
         progress.setVisibility(View.GONE);
