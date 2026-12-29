@@ -22,15 +22,27 @@ public class T {
     }
     public static void main(String[] a) throws Exception {
         NewPipe.init(new D(), new Localization("pt", "BR"), new ContentCountry("IE"));
-        for (String id : new String[]{"dQw4w9WgXcQ", "kJQP7kiw5Fk"}) {
+        StreamingService yt = ServiceList.YouTube;
+        try {
+            org.schabi.newpipe.extractor.kiosk.KioskInfo k = org.schabi.newpipe.extractor.kiosk.KioskInfo.getInfo(yt, yt.getKioskList().getListLinkHandlerFactoryByType("live").fromId("live").getUrl());
+            int live = 0; for (InfoItem it : k.getRelatedItems()) if (it instanceof StreamInfoItem && ((StreamInfoItem) it).getStreamType() == StreamType.LIVE_STREAM) live++;
+            System.out.println("== kiosk live " + live + "/" + k.getRelatedItems().size());
+        } catch (Exception e) { System.out.println("== kiosk ERRO " + e); }
+        String[] qs = {"notícias ao vivo agora", "CNN Brasil ao vivo", "live news now", "Sky News live", "RTÉ News live",
+            "noticias en vivo Argentina", "noticias en vivo México", "noticias en vivo Venezuela", "noticias en vivo Colombia",
+            "SIC Notícias em direto", "noticias en directo España", "world news live", "notizie in diretta", "Nachrichten live", "info en direct"};
+        for (String q : qs) {
             try {
-                org.schabi.newpipe.extractor.comments.CommentsInfo ci = org.schabi.newpipe.extractor.comments.CommentsInfo.getInfo("https://www.youtube.com/watch?v=" + id);
-                System.out.println("== " + id + " disabled=" + ci.isCommentsDisabled() + " n=" + ci.getRelatedItems().size() + " errors=" + ci.getErrors());
-                for (int k = 0; k < Math.min(3, ci.getRelatedItems().size()); k++) {
-                    org.schabi.newpipe.extractor.comments.CommentsInfoItem c = ci.getRelatedItems().get(k);
-                    System.out.println("   " + c.getUploaderName() + " | " + c.getCommentText().content() + " | " + c.getLikeCount() + " | replies " + c.getReplyCount());
+                SearchInfo i = SearchInfo.getInfo(yt, yt.getSearchQHFactory().fromQuery(q, Collections.singletonList("videos"), ""));
+                int tot = 0, live = 0; List<String> sample = new ArrayList<>();
+                for (InfoItem it : i.getRelatedItems()) {
+                    if (!(it instanceof StreamInfoItem)) continue;
+                    StreamInfoItem s = (StreamInfoItem) it; tot++;
+                    if (s.getStreamType() == StreamType.LIVE_STREAM) { live++; if (sample.size() < 4) sample.add(s.getUploaderName() + " | " + s.getName()); }
                 }
-            } catch (Exception e) { System.out.println("== " + id + " ERRO " + e); }
+                System.out.println("== " + q + " : live " + live + "/" + tot);
+                for (String x : sample) System.out.println("   " + x);
+            } catch (Exception e) { System.out.println("== " + q + " ERRO " + e); }
         }
     }
 }
