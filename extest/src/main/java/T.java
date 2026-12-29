@@ -22,24 +22,15 @@ public class T {
     }
     public static void main(String[] a) throws Exception {
         NewPipe.init(new D(), new Localization("pt", "BR"), new ContentCountry("IE"));
-        String[] qs = {"notícias eleições Brasil", "notícias política Brasil", "Irish news today", "Irish football news",
-            "Irish politics news", "Irish election news", "UK politics news", "US soccer news", "notizie politica Italia", "noticias fútbol España"};
-        StreamingService yt = ServiceList.YouTube;
-        for (String q : qs) {
+        for (String id : new String[]{"dQw4w9WgXcQ", "kJQP7kiw5Fk"}) {
             try {
-                SearchInfo i = SearchInfo.getInfo(yt, yt.getSearchQHFactory().fromQuery(q, Collections.singletonList("videos"), ""));
-                int tot = 0, ok = 0; List<String> sample = new ArrayList<>();
-                for (InfoItem it : i.getRelatedItems()) {
-                    if (!(it instanceof StreamInfoItem)) continue;
-                    StreamInfoItem s = (StreamInfoItem) it; tot++;
-                    boolean old = false;
-                    try { old = s.getUploadDate() != null && s.getUploadDate().offsetDateTime().isBefore(OffsetDateTime.now().minusDays(30)); } catch (Exception e) {}
-                    boolean pass = !s.isShortFormContent() && !(s.getDuration() > 0 && s.getDuration() < 45) && !old;
-                    if (pass) { ok++; if (sample.size() < 3) sample.add(s.getTextualUploadDate() + " | " + s.getName()); }
+                org.schabi.newpipe.extractor.comments.CommentsInfo ci = org.schabi.newpipe.extractor.comments.CommentsInfo.getInfo("https://www.youtube.com/watch?v=" + id);
+                System.out.println("== " + id + " disabled=" + ci.isCommentsDisabled() + " n=" + ci.getRelatedItems().size() + " errors=" + ci.getErrors());
+                for (int k = 0; k < Math.min(3, ci.getRelatedItems().size()); k++) {
+                    org.schabi.newpipe.extractor.comments.CommentsInfoItem c = ci.getRelatedItems().get(k);
+                    System.out.println("   " + c.getUploaderName() + " | " + c.getCommentText().content() + " | " + c.getLikeCount() + " | replies " + c.getReplyCount());
                 }
-                System.out.println("== " + q + " : " + ok + "/" + tot);
-                for (String x : sample) System.out.println("   " + x);
-            } catch (Exception e) { System.out.println("== " + q + " ERRO " + e); }
+            } catch (Exception e) { System.out.println("== " + id + " ERRO " + e); }
         }
     }
 }
