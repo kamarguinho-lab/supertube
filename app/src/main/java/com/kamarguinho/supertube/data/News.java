@@ -106,7 +106,7 @@ public final class News {
                 return i;
             }
         }
-        return Lang.english() ? 2 : 0;
+        return Lang.english() ? 2 : Lang.spanish() ? 7 : 0;
     }
 
     public static void setCountry(final int i) {
@@ -129,7 +129,7 @@ public final class News {
         String lang = c[1];
         final boolean world = lang.isEmpty();
         if (world) {
-            lang = Lang.english() ? "en" : "pt";
+            lang = Lang.code();
         }
         int li = 0;
         for (int i = 0; i < LANGS.length; i++) {
@@ -156,7 +156,7 @@ public final class News {
         // "hoje" só nas principais; nos assuntos o filtro de data já garante que é recente
         final boolean top = topicName.equals(TOPICS[0][0]);
         if (world && topic.isEmpty()) {
-            topic = Lang.english() ? "world" : "mundo";
+            topic = Lang.english() ? "world" : Lang.spanish() ? "internacionales" : "mundo";
         }
         final String q;
         switch (lang) {

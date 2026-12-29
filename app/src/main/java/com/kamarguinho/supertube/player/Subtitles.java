@@ -104,12 +104,13 @@ public final class Subtitles {
 
         final List<Option> out = new ArrayList<>(byKey.values());
         // Tradução automática para o idioma do app (português, ou inglês se o app estiver em inglês)
-        final String target = com.kamarguinho.supertube.util.Lang.english() ? "en" : "pt";
+        final String target = com.kamarguinho.supertube.util.Lang.code();
         final boolean hasReal = byKey.containsKey(target);
         if (translationBase != null && !hasReal
                 && !target.equals(baseLanguage(translationBase.getLanguageTag()))) {
-            out.add(0, new Option(com.kamarguinho.supertube.util.Lang.t(target.equals("en") ? "Inglês (tradução automática)"
-                    : "Português (tradução automática)"),
+            out.add(0, new Option(target.equals("es") ? "Español (traducción automática)"
+                    : com.kamarguinho.supertube.util.Lang.t(target.equals("en")
+                    ? "Inglês (tradução automática)" : "Português (tradução automática)"),
                     asVtt(translationBase.getContent()) + "&tlang=" + target, MimeTypes.TEXT_VTT,
                     target, true, true));
         }

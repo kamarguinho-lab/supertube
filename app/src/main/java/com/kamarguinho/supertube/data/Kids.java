@@ -49,16 +49,16 @@ public final class Kids {
 
     /** Áreas da categoria Infantil (nome, busca em português, busca em inglês). */
     public static final String[][] GENRES = {
-            {"Minecraft", "minecraft aphmau", "minecraft aphmau"},
-            {"Roblox", "roblox gameplay português", "roblox gameplay funny"},
-            {"Jogos", "gameplay jogo divertido", "fun game gameplay"},
-            {"LEGO", "lego construção", "lego speed build"},
-            {"Desenhar", "como desenhar fácil", "how to draw easy"},
-            {"Slime e DIY", "slime diy fácil", "slime diy"},
-            {"Animais", "animais fofos engraçados", "funny cute animals"},
-            {"Ciência", "experimentos de ciência fáceis", "easy science experiments"},
-            {"Mágica", "truques de mágica fáceis", "easy magic tricks"},
-            {"Curiosidades", "curiosidades incríveis", "amazing facts"},
+            {"Minecraft", "minecraft aphmau", "minecraft aphmau", "minecraft en español"},
+            {"Roblox", "roblox gameplay português", "roblox gameplay funny", "roblox en español divertido"},
+            {"Jogos", "gameplay jogo divertido", "fun game gameplay", "juegos divertidos gameplay español"},
+            {"LEGO", "lego construção", "lego speed build", "lego construcción"},
+            {"Desenhar", "como desenhar fácil", "how to draw easy", "cómo dibujar fácil"},
+            {"Slime e DIY", "slime diy fácil", "slime diy", "slime fácil manualidades"},
+            {"Animais", "animais fofos engraçados", "funny cute animals", "animales graciosos tiernos"},
+            {"Ciência", "experimentos de ciência fáceis", "easy science experiments", "experimentos de ciencia fáciles"},
+            {"Mágica", "truques de mágica fáceis", "easy magic tricks", "trucos de magia fáciles"},
+            {"Curiosidades", "curiosidades incríveis", "amazing facts", "curiosidades increíbles"},
     };
 
     private static Context app;
@@ -131,6 +131,9 @@ public final class Kids {
     }
 
     private static String searchFor(final String[] g) {
+        if (com.kamarguinho.supertube.util.Lang.spanish() && g.length > 3) {
+            return g[3];
+        }
         return com.kamarguinho.supertube.util.Lang.english() ? g[2] : g[1];
     }
 

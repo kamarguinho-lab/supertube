@@ -22,8 +22,13 @@ public final class Lang {
     public static final String SYSTEM = "";
     public static final String PT = "pt";
     public static final String EN = "en";
+    public static final String ES = "es";
 
     private static volatile boolean english = false;
+    private static volatile boolean spanish = false;
+    private static final Map<String, String> ES_TEXT = new HashMap<>();
+    /** Buscas em espanhol para as categorias (quando o app está em espanhol). */
+    private static final Map<String, String> ES_QUERY = new HashMap<>();
     private static final Map<String, String> EN_TEXT = new HashMap<>();
     /** Buscas em inglês para as categorias (quando o app está em inglês). */
     private static final Map<String, String> EN_QUERY = new HashMap<>();
@@ -35,13 +40,16 @@ public final class Lang {
     public static void update(final Context context) {
         final Locale l = context.getResources().getConfiguration().getLocales().get(0);
         final boolean en = l != null && "en".equals(l.getLanguage());
-        if (en != english || !configured) {
+        final boolean es = l != null && "es".equals(l.getLanguage());
+        if (en != english || es != spanish || !configured) {
             english = en;
+            spanish = es;
             configured = true;
             final String country = l != null && !l.getCountry().isEmpty() ? l.getCountry()
-                    : (en ? "US" : "BR");
-            // Textos do YouTube ("há 2 dias", "2 days ago") no idioma do app
+                    : (en ? "US" : es ? "ES" : "BR");
+            // Textos do YouTube ("há 2 dias", "2 days ago", "hace 2 días") no idioma do app
             NewPipe.setupLocalization(en ? new Localization("en", country)
+                    : es ? new Localization("es", country)
                     : new Localization("pt", "BR"), new ContentCountry(country));
         }
     }
@@ -50,6 +58,15 @@ public final class Lang {
 
     public static boolean english() {
         return english;
+    }
+
+    public static boolean spanish() {
+        return spanish;
+    }
+
+    /** "pt", "en" ou "es". */
+    public static String code() {
+        return english ? EN : spanish ? ES : PT;
     }
 
     /**
@@ -61,6 +78,12 @@ public final class Lang {
         final Locale device = android.content.res.Resources.getSystem().getConfiguration()
                 .getLocales().get(0);
         final String country = device.getCountry() == null ? "" : device.getCountry();
+        if (spanish) {
+            final java.util.Set<String> es = new java.util.HashSet<>(java.util.Arrays.asList(
+                    "ES", "MX", "AR", "CO", "VE", "CL", "PE", "EC", "UY", "PY", "BO", "CR",
+                    "PA", "DO", "GT", "HN", "SV", "NI", "CU", "PR", "US"));
+            return "es-" + (es.contains(country) ? country : "ES");
+        }
         if (english) {
             // Inglês com a região do aparelho quando for um país de língua inglesa
             final java.util.Set<String> en = new java.util.HashSet<>(java.util.Arrays.asList(
@@ -72,7 +95,8 @@ public final class Lang {
     }
 
     public static Locale locale() {
-        return english ? Locale.ENGLISH : Locale.forLanguageTag("pt-BR");
+        return english ? Locale.ENGLISH : spanish ? Locale.forLanguageTag("es")
+                : Locale.forLanguageTag("pt-BR");
     }
 
     /** Escolha salva ("", "pt" ou "en"). */
@@ -90,6 +114,10 @@ public final class Lang {
 
     /** Traduz um texto montado no código (se o app estiver em inglês). */
     public static String t(final String pt) {
+        if (spanish && pt != null) {
+            final String es = ES_TEXT.get(pt);
+            return es != null ? es : pt;
+        }
         if (!english || pt == null) {
             return pt;
         }
@@ -99,6 +127,10 @@ public final class Lang {
 
     /** Busca equivalente em inglês para uma categoria (se o app estiver em inglês). */
     public static String query(final String ptQuery) {
+        if (spanish && ptQuery != null) {
+            final String es = ES_QUERY.get(ptQuery);
+            return es != null ? es : ptQuery;
+        }
         if (!english || ptQuery == null) {
             return ptQuery;
         }
@@ -108,6 +140,16 @@ public final class Lang {
 
     /** "1,2 mi" / "1.2M" */
     public static String count(final long n) {
+        if (spanish) {
+            if (n >= 1_000_000_000L) {
+                return compact(n / 1e9) + " mil M";
+            } else if (n >= 1_000_000L) {
+                return compact(n / 1e6) + " M";
+            } else if (n >= 1_000L) {
+                return compact(n / 1e3) + " mil";
+            }
+            return String.valueOf(n);
+        }
         if (english) {
             if (n >= 1_000_000_000L) {
                 return compact(n / 1e9) + "B";
@@ -139,6 +181,10 @@ public final class Lang {
         EN_TEXT.put(pt, en);
     }
 
+    private static void es(final String pt, final String es) {
+        ES_TEXT.put(pt, es);
+    }
+
     static {
         // Categorias
         put("Em alta", "Trending");
@@ -164,6 +210,13 @@ public final class Lang {
         put("França", "France");
         put("Alemanha", "Germany");
         put("Mundo", "World");
+        put("América Latina", "Latin America");
+        put("Colômbia", "Colombia");
+        put("Peru", "Peru");
+        put("Argentina", "Argentina");
+        put("Venezuela", "Venezuela");
+        put("Chile", "Chile");
+        put("Portugal", "Portugal");
 
         put("Para você", "For you");
         put("Infantil", "Kids");
@@ -288,5 +341,143 @@ public final class Lang {
         EN_QUERY.put("trailer filme", "movie trailer");
         EN_QUERY.put("desenho infantil", "kids cartoons");
         EN_QUERY.put("em alta hoje", "trending today");
+        // Espanhol
+        es("Em alta", "Tendencias");
+        es("Para você", "Para ti");
+        es("Infantil", "Infantil");
+        es("Jogos", "Juegos");
+        es("Desenhar", "Dibujar");
+        es("Slime e DIY", "Slime y manualidades");
+        es("Animais", "Animales");
+        es("Ciência", "Ciencia");
+        es("Mágica", "Magia");
+        es("Curiosidades", "Curiosidades");
+        es("Tudo", "Todo");
+        es("Música", "Música");
+        es("Notícias", "Noticias");
+        es("Ao vivo", "En vivo");
+        es("Podcasts", "Podcasts");
+        es("Filmes", "Películas");
+        es("Séries", "Series");
+        es("Esportes", "Deportes");
+        es("Humor", "Humor");
+        es("Aprender", "Aprender");
+        es("Tecnologia", "Tecnología");
+        es("Culinária", "Cocina");
+        es("Filmes completos", "Películas completas");
+        es("Filmes e trailers", "Películas y tráileres");
+        es("Principais", "Principales");
+        es("Futebol", "Fútbol");
+        es("Eleições", "Elecciones");
+        es("Política", "Política");
+        es("Economia", "Economía");
+        es("Internacional", "Internacional");
+        es("Polícia", "Sucesos");
+        es("Saúde", "Salud");
+        es("Famosos", "Famosos");
+        es("Tempo", "El tiempo");
+        es("Brasil", "Brasil");
+        es("Irlanda", "Irlanda");
+        es("Reino Unido", "Reino Unido");
+        es("Estados Unidos", "Estados Unidos");
+        es("Canadá", "Canadá");
+        es("Itália", "Italia");
+        es("Espanha", "España");
+        es("México", "México");
+        es("França", "Francia");
+        es("Alemanha", "Alemania");
+        es("Mundo", "Mundo");
+        es("América Latina", "América Latina");
+        es("Colômbia", "Colombia");
+        es("Peru", "Perú");
+        es("Argentina", "Argentina");
+        es("Venezuela", "Venezuela");
+        es("Chile", "Chile");
+        es("Portugal", "Portugal");
+        es("Ação", "Acción");
+        es("Comédia", "Comedia");
+        es("Terror", "Terror");
+        es("Suspense", "Suspenso");
+        es("Drama", "Drama");
+        es("Aventura", "Aventura");
+        es("Ficção científica", "Ciencia ficción");
+        es("Romance", "Romance");
+        es("Infantil e animação", "Infantil y animación");
+        es("Nacional", "Brasileñas");
+        es("Policial", "Policiacas");
+        es("Guerra", "Bélicas");
+        es("Faroeste", "Western");
+        es("Fé e família", "Fe y familia");
+        es("Clássicos", "Clásicos");
+        es("Documentários", "Documentales");
+        es("Em inglês", "En inglés");
+        es("Séries dubladas", "Series dobladas");
+        es("Ação e aventura", "Acción y aventura");
+        es("Suspense e mistério", "Suspenso y misterio");
+        es("Animes", "Animes");
+        es("Desenhos", "Dibujos animados");
+        es("Novelas", "Telenovelas");
+        es("Doramas", "Doramas");
+        es("Séries nacionais", "Series brasileñas");
+        es("Vídeos", "Videos");
+        es("Shorts", "Shorts");
+        es("Playlists", "Listas");
+        es("Álbuns", "Álbumes");
+        es("original", "original");
+        es("dublado", "doblado");
+        es("descrição de áudio", "audiodescripción");
+        es("gerada automaticamente", "generada automáticamente");
+        es("Português (tradução automática)", "Portugués (traducción automática)");
+        es("Inglês (tradução automática)", "Inglés (traducción automática)");
+        es("Original", "Original");
+        es("Vídeo", "Video");
+        es("Áudio", "Audio");
+        es("Carregando título…", "Cargando título…");
+        es("Vídeo indisponível", "Video no disponible");
+        es("Não foi possível abrir o arquivo", "No se pudo abrir el archivo");
+        es("Não conectado", "Sin sesión iniciada");
+        es("Não foi possível criar o código. Tente de novo.", "No se pudo crear el código. Inténtalo de nuevo.");
+        es("Código não encontrado. Confira o número que aparece na TV.", "Código no encontrado. Revisa el número que aparece en la TV.");
+        es("Este e-mail já tem conta. Use \"Entrar\".", "Este correo ya tiene cuenta. Usa \"Iniciar sesión\".");
+        es("E-mail ou senha incorretos.", "Correo o contraseña incorrectos.");
+        es("A senha precisa ter pelo menos 6 caracteres.", "La contraseña necesita al menos 6 caracteres.");
+        es("E-mail inválido.", "Correo no válido.");
+        es("Muitas tentativas. Espere um pouco e tente de novo.", "Demasiados intentos. Espera un poco e inténtalo de nuevo.");
+        es("Login não ativado no Firebase (ative E-mail/senha e Anônimo).", "Inicio de sesión no activado en Firebase (activa Correo/contraseña y Anónimo).");
+        es("Página de versões não encontrada. O repositório do GitHub precisa ser público.", "Página de versiones no encontrada. El repositorio de GitHub debe ser público.");
+        es("Nenhum formato de vídeo compatível foi encontrado", "No se encontró ningún formato de video compatible");
+        es("Transmissão ao vivo sem link compatível", "Transmisión en vivo sin enlace compatible");
+        es("vídeos…", "videos…");
+        es("Código inválido: digite os 6 números da TV.", "Código no válido: escribe los 6 números de la TV.");
+        es("Música não encontrada no YouTube: ", "Canción no encontrada en YouTube: ");
+        es("Página de versões não encontrada. ", "Página de versiones no encontrada. ");
+        es("Mais tocadas", "Más escuchadas");
+        es("Sertanejo", "Sertanejo");
+        es("Funk", "Funk");
+        es("Pagode e samba", "Pagode y samba");
+        es("Forró e piseiro", "Forró");
+        es("Gospel", "Góspel");
+        es("MPB", "MPB");
+        es("Pop", "Pop");
+        es("Rock", "Rock");
+        es("Eletrônica", "Electrónica");
+        es("Rap e hip-hop", "Rap y hip-hop");
+        es("Românticas", "Románticas");
+        es("Anos 80 e 90", "Años 80 y 90");
+        es("Reggae", "Reggae");
+        es("Para relaxar", "Para relajarse");
+        ES_QUERY.put("games gameplay", "gameplay videojuegos");
+        ES_QUERY.put("notícias hoje", "noticias hoy");
+        ES_QUERY.put("ao vivo agora", "en vivo ahora");
+        ES_QUERY.put("podcast", "podcast");
+        ES_QUERY.put("esportes melhores momentos", "deportes mejores momentos");
+        ES_QUERY.put("humor comédia", "comedia humor");
+        ES_QUERY.put("como fazer tutorial", "cómo hacer tutorial");
+        ES_QUERY.put("tecnologia review", "tecnología review");
+        ES_QUERY.put("receita fácil", "receta fácil");
+        ES_QUERY.put("música", "música");
+        ES_QUERY.put("trailer filme", "tráiler película");
+        ES_QUERY.put("desenho infantil", "dibujos animados infantiles");
+        ES_QUERY.put("em alta hoje", "tendencias hoy");
     }
 }

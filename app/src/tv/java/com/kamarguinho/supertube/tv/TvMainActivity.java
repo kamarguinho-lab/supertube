@@ -70,7 +70,7 @@ public class TvMainActivity extends AppCompatActivity {
             {"Música", com.kamarguinho.supertube.data.Series.MUSIC},
             {"Jogos", "games gameplay"},
             {"Notícias", com.kamarguinho.supertube.data.News.QUERY},
-            {"Ao vivo", "ao vivo agora"},
+            {"Ao vivo", com.kamarguinho.supertube.data.Live.QUERY},
             {"Podcasts", "podcast"},
             {"Filmes", Movies.QUERY},
             {"Séries", com.kamarguinho.supertube.data.Series.QUERY},
@@ -86,7 +86,7 @@ public class TvMainActivity extends AppCompatActivity {
             {"Para você", com.kamarguinho.supertube.data.ForYou.QUERY},
             {"Em alta", Trending.QUERY},
             {"Música", "música"},
-            {"Ao vivo", "ao vivo agora"},
+            {"Ao vivo", com.kamarguinho.supertube.data.Live.QUERY},
             {"Jogos", "games gameplay"},
             {"Notícias", com.kamarguinho.supertube.data.News.QUERY},
             {"Podcasts", "podcast"},
@@ -116,6 +116,7 @@ public class TvMainActivity extends AppCompatActivity {
     private final TvAdapters.RowsAdapter moviesRows = new TvAdapters.RowsAdapter();
     private final TvAdapters.RowsAdapter kidsRows = new TvAdapters.RowsAdapter();
     private final TvAdapters.RowsAdapter newsRows = new TvAdapters.RowsAdapter();
+    private final TvAdapters.RowsAdapter liveRows = new TvAdapters.RowsAdapter();
     private final TvAdapters.SeriesRowsAdapter seriesRows = new TvAdapters.SeriesRowsAdapter();
     private final TvAdapters.SeriesRowsAdapter musicRows = new TvAdapters.SeriesRowsAdapter();
     private final TvAdapters.VideoAdapter categoryGrid = new TvAdapters.VideoAdapter(true);
@@ -487,6 +488,23 @@ public class TvMainActivity extends AppCompatActivity {
                                     com.kamarguinho.supertube.data.Series.genreQuery(g[0]))));
                 }
                 seriesRows.set(rows);
+            }
+            progress.setVisibility(View.GONE);
+            message.setVisibility(View.GONE);
+            return;
+        }
+        if (com.kamarguinho.supertube.data.Live.QUERY.equals(CATEGORIES[index][1])) {
+            // Ao vivo: uma fileira por região, só transmissões que estão no ar agora
+            homeList.setLayoutManager(new LinearLayoutManager(this));
+            homeList.setAdapter(liveRows);
+            if (liveRows.size() == 0) {
+                final List<TvAdapters.Row> rows = new ArrayList<>();
+                for (final String[] r : com.kamarguinho.supertube.data.Live.REGIONS) {
+                    rows.add(new TvAdapters.Row("\uD83D\uDD34 "
+                            + com.kamarguinho.supertube.util.Lang.t(r[0]),
+                            Pagers.forQuery(com.kamarguinho.supertube.data.Live.regionQuery(r[0]))));
+                }
+                liveRows.set(rows);
             }
             progress.setVisibility(View.GONE);
             message.setVisibility(View.GONE);

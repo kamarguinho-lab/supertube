@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
             {"Música", Series.MUSIC},
             {"Jogos", "games gameplay"},
             {"Notícias", com.kamarguinho.supertube.data.News.QUERY},
-            {"Ao vivo", "ao vivo agora"},
+            {"Ao vivo", com.kamarguinho.supertube.data.Live.QUERY},
             {"Podcasts", "podcast"},
             {"Filmes", Movies.QUERY},
             {"Séries", Series.QUERY},
@@ -469,8 +469,14 @@ public class MainActivity extends AppCompatActivity {
                 final boolean kids = com.kamarguinho.supertube.data.Kids.QUERY.equals(lastChipQuery);
                 final boolean news = com.kamarguinho.supertube.data.News.QUERY
                         .equals(lastChipQuery);
-                genreScroll.setVisibility(movies || series || music || kids || news
+                final boolean live = com.kamarguinho.supertube.data.Live.QUERY
+                        .equals(lastChipQuery);
+                genreScroll.setVisibility(movies || series || music || kids || news || live
                         ? View.VISIBLE : View.GONE);
+                if (live) {
+                    fillLiveRegions();
+                    return;
+                }
                 if (news) {
                     fillNewsTopics();
                     return;
@@ -992,6 +998,7 @@ public class MainActivity extends AppCompatActivity {
                 && (lastChipQuery.startsWith(Movies.QUERY)
                 || lastChipQuery.startsWith(com.kamarguinho.supertube.data.Kids.QUERY)
                 || lastChipQuery.startsWith(com.kamarguinho.supertube.data.News.QUERY)
+                || lastChipQuery.startsWith(com.kamarguinho.supertube.data.Live.QUERY)
                 || lastChipQuery.startsWith(Series.QUERY)
                 || lastChipQuery.startsWith(Series.MUSIC)) ? View.VISIBLE : View.GONE);
         list.setAdapter(searchAdapter);
@@ -1101,6 +1108,41 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /** Áreas da categoria Infantil (Minecraft, Roblox, LEGO, Desenhar...). */
+    /** Ao vivo: "Todos" e uma região por chip (Brasil, EUA, América Latina, Irlanda...). */
+    private void fillLiveRegions() {
+        final String[][] regions = com.kamarguinho.supertube.data.Live.REGIONS;
+        genreGroup.setOnCheckedStateChangeListener(null);
+        genreGroup.removeAllViews();
+        for (int i = 0; i <= regions.length; i++) {
+            final Chip chip = (Chip) LayoutInflater.from(this)
+                    .inflate(R.layout.chip_category, genreGroup, false);
+            chip.setId(View.generateViewId());
+            if (i == 0) {
+                chip.setText(R.string.all);
+                chip.setTag(com.kamarguinho.supertube.data.Live.QUERY);
+            } else {
+                chip.setText(com.kamarguinho.supertube.util.Lang.t(regions[i - 1][0]));
+                chip.setTag(com.kamarguinho.supertube.data.Live.regionQuery(regions[i - 1][0]));
+            }
+            genreGroup.addView(chip);
+            if (i == 0) {
+                chip.setChecked(true);
+            }
+        }
+        genreGroup.setOnCheckedStateChangeListener((group, ids) -> {
+            if (ids.isEmpty()) {
+                return;
+            }
+            final Chip chip = group.findViewById(ids.get(0));
+            if (chip != null) {
+                lastChipQuery = (String) chip.getTag();
+                search(lastChipQuery);
+            }
+        });
+        lastChipQuery = com.kamarguinho.supertube.data.Live.QUERY;
+        search(lastChipQuery);
+    }
+
     /** Notícias: primeiro o país (toque para trocar), depois um chip por assunto. */
     private void fillNewsTopics() {
         final String[][] topics = com.kamarguinho.supertube.data.News.TOPICS;

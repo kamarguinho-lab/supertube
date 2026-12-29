@@ -105,8 +105,36 @@ public final class Series {
             {"Chill & lofi", "lofi playlist", "chill music playlist"},
     };
 
+    /** Estilos de música em espanhol: os ritmos latinos e da Espanha. */
+    public static final String[][] MUSIC_GENRES_ES = {
+            {"Éxitos del momento", "top 50 latinoamérica playlist", "éxitos 2026 playlist"},
+            {"Reguetón", "reggaeton éxitos playlist", "reggaeton nuevo playlist"},
+            {"Pop latino", "pop latino éxitos playlist", "pop en español playlist"},
+            {"Bachata", "bachata éxitos playlist", "bachata romántica playlist"},
+            {"Salsa", "salsa éxitos playlist", "salsa clásica playlist"},
+            {"Cumbia", "cumbia éxitos playlist", "cumbia argentina playlist"},
+            {"Regional mexicano", "regional mexicano éxitos playlist", "corridos playlist"},
+            {"Banda y norteño", "banda sinaloense playlist", "norteñas playlist"},
+            {"Merengue", "merengue éxitos playlist", "merengue clásico playlist"},
+            {"Vallenato", "vallenato éxitos playlist", "vallenato romántico playlist"},
+            {"Trap latino", "trap latino playlist", "trap argentino playlist"},
+            {"Rock en español", "rock en español playlist", "rock nacional argentino playlist"},
+            {"Flamenco y rumba", "flamenco playlist", "rumba flamenca playlist"},
+            {"Baladas", "baladas románticas en español playlist", "baladas pop playlist"},
+            {"Tango", "tango clásico playlist", "tango argentino playlist"},
+            {"Electrónica", "música electrónica playlist", "dance hits playlist"},
+            {"Música cristiana", "música cristiana playlist", "alabanza y adoración playlist"},
+            {"Años 80 y 90", "éxitos de los 80 en español playlist",
+                    "éxitos de los 90 en español playlist"},
+            {"Infantil", "canciones infantiles en español playlist"},
+            {"Para relajarse", "lofi en español playlist", "música relajante playlist"},
+    };
+
     /** Estilos de música do idioma atual (português: Brasil; inglês: mundo). */
     public static String[][] musicGenres() {
+        if (com.kamarguinho.supertube.util.Lang.spanish()) {
+            return MUSIC_GENRES_ES;
+        }
         return com.kamarguinho.supertube.util.Lang.english() ? MUSIC_GENRES_EN : MUSIC_GENRES;
     }
 
@@ -138,9 +166,16 @@ public final class Series {
         final String prefix = music ? MUSIC : QUERY;
         final String[][] genres = music ? musicGenres() : GENRES;
         final boolean english = com.kamarguinho.supertube.util.Lang.english();
+        final boolean spanish = com.kamarguinho.supertube.util.Lang.spanish();
         if (query.startsWith(prefix + ":")) {
             final String name = query.substring(prefix.length() + 1);
             for (final String[] g : genres) {
+                // Em espanhol: séries com busca em espanhol (menos as brasileiras)
+                if (spanish && !music && g[0].equals(name) && !BRAZILIAN.contains(name)) {
+                    final String es = com.kamarguinho.supertube.util.Lang.t(name).toLowerCase();
+                    return new SearchPager(new String[]{"series de " + es
+                            + " capítulos completos en español", es + " serie completa en español"});
+                }
                 // Em inglês: buscas em inglês (menos nos estilos brasileiros)
                 if (english && !music && g[0].equals(name) && !BRAZILIAN.contains(name)) {
                     final String en = com.kamarguinho.supertube.util.Lang.t(name).toLowerCase();

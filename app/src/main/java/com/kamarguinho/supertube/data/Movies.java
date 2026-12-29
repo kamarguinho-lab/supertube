@@ -83,9 +83,16 @@ public final class Movies {
 
     public static Pagers.Pager pagerFor(final String query) {
         final boolean english = com.kamarguinho.supertube.util.Lang.english();
+        final boolean spanish = com.kamarguinho.supertube.util.Lang.spanish();
         if (query.startsWith(QUERY + ":")) {
             final String name = query.substring(QUERY.length() + 1);
             for (final String[] g : GENRES) {
+                if (spanish && g[0].equals(name) && !"Nacional".equals(name)) {
+                    final String es = com.kamarguinho.supertube.util.Lang.t(name).toLowerCase();
+                    return new MoviePager(new String[]{"película completa de " + es
+                            + " en español", "película de " + es + " completa en español latino",
+                            "película " + es + " completa doblada al español"});
+                }
                 if (english && g[0].equals(name) && !"Nacional".equals(name)) {
                     return new MoviePager(englishQueries(name));
                 }
@@ -95,6 +102,12 @@ public final class Movies {
                     return new MoviePager(queries);
                 }
             }
+        }
+        if (spanish) {
+            return new MoviePager(new String[]{"película completa en español",
+                    "película completa en español latino", "película de acción completa en español",
+                    "película de comedia completa en español", "película de terror completa en español",
+                    "película de drama completa en español", "película familiar completa en español"});
         }
         if (english) {
             return new MoviePager(new String[]{"full movie english", "full length movie free",

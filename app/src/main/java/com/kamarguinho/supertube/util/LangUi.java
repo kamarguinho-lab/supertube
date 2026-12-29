@@ -5,7 +5,7 @@ import android.app.Activity;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.kamarguinho.supertube.R;
 
-/** Escolha do idioma do app: Automático, Português ou English. */
+/** Escolha do idioma do app: Automático, Português, English ou Español. */
 public final class LangUi {
 
     private LangUi() {
@@ -17,13 +17,16 @@ public final class LangUi {
             return "Português";
         } else if (Lang.EN.equals(c)) {
             return "English";
+        } else if (Lang.ES.equals(c)) {
+            return "Español";
         }
         return a.getString(R.string.language_system);
     }
 
     public static void show(final Activity a) {
-        final String[] codes = {Lang.SYSTEM, Lang.PT, Lang.EN};
-        final String[] labels = {a.getString(R.string.language_system), "Português", "English"};
+        final String[] codes = {Lang.SYSTEM, Lang.PT, Lang.EN, Lang.ES};
+        final String[] labels = {a.getString(R.string.language_system), "Português", "English",
+                "Español"};
         int checked = 0;
         final String c = Lang.chosen();
         for (int i = 0; i < codes.length; i++) {

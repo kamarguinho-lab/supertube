@@ -113,6 +113,8 @@ public final class AutoPlay {
         }
         if (music && info.getCategory() != null) {
             ideas.add(com.kamarguinho.supertube.util.Lang.english() ? "similar music playlist"
+                    : com.kamarguinho.supertube.util.Lang.spanish() ? "playlist música parecida "
+                    + (tags.isEmpty() ? "" : tags.get(0))
                     : "playlist músicas parecidas " + (tags.isEmpty() ? "" : tags.get(0)));
         }
         final JSONArray a = new JSONArray();

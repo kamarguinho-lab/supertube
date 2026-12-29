@@ -140,6 +140,13 @@ final class BackupServer {
 
     private static String[] texts() {
         final boolean en = com.kamarguinho.supertube.util.Lang.english();
+        if (com.kamarguinho.supertube.util.Lang.spanish()) {
+            return new String[]{"Copia de seguridad de SuperTube TV",
+                    "1. Guardar la copia de la TV", "Descargar copia",
+                    "2. Enviar una copia a la TV",
+                    "Elige el archivo SuperTube-backup.json y toca Enviar.", "Enviar a la TV",
+                    "¡Listo! La copia llegó a la TV."};
+        }
         return en ? new String[]{"SuperTube TV backup", "1. Save the TV backup",
                 "Download backup", "2. Send a backup to the TV",
                 "Choose the file SuperTube-backup.json and tap Send.", "Send to TV",

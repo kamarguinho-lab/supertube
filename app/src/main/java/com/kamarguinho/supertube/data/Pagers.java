@@ -59,6 +59,9 @@ public final class Pagers {
         if (ForYou.QUERY.equals(query)) {
             return ForYou.pager();
         }
+        if (query != null && query.startsWith(Live.QUERY)) {
+            return Live.pagerFor(query);
+        }
         if (query != null && query.startsWith(News.QUERY)) {
             return News.pagerFor(query);
         }
