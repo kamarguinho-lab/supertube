@@ -274,6 +274,7 @@ public class PlayerActivity extends AppCompatActivity {
         uploaderSubs = findViewById(R.id.uploader_subs);
         description = findViewById(R.id.description);
         comments = new Comments(this, findViewById(R.id.comments_card));
+        findViewById(R.id.comments_btn).setOnClickListener(v -> comments.openSheet());
         description.setOnClickListener(v -> toggleDescription());
         title.setOnClickListener(v -> toggleDescription());
         findViewById(R.id.share).setOnClickListener(v -> share());

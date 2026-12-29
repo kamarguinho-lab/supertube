@@ -400,6 +400,14 @@ public class TvPlayerActivity extends AppCompatActivity {
 
         actionFavorite.setOnClickListener(v -> toggleFavorite());
         actionSubscribe.setOnClickListener(v -> toggleSubscription());
+        final View actionComments = findViewById(R.id.action_comments);
+        setAction(actionComments, R.drawable.ic_comment, R.string.comments);
+        TvAdapters.focusZoom(actionComments, 1.06f);
+        actionComments.setOnClickListener(v -> {
+            if (current != null) {
+                TvComments.open(this, current.getUrl());
+            }
+        });
         actionBlock = findViewById(R.id.action_block);
         setAction(actionBlock, R.drawable.ic_block, R.string.not_recommend);
         TvAdapters.focusZoom(actionBlock, 1.06f);
@@ -849,7 +857,8 @@ public class TvPlayerActivity extends AppCompatActivity {
                         || (focus != null && focus.getId() == R.id.action_save)
                         || focus == actionSubscribe || focus == actionNext
                         || focus == actionSubtitles || focus == actionQuality
-                        || focus == actionAudio || focus == actionBlock;
+                        || focus == actionAudio || focus == actionBlock
+                        || (focus != null && focus.getId() == R.id.action_comments);
                 if (k == KeyEvent.KEYCODE_DPAD_UP && onActions) {
                     hidePanel();
                     return true;

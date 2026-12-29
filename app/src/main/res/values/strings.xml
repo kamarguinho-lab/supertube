@@ -234,4 +234,6 @@
         <item quantity="other">%d respostas</item>
     </plurals>
     <string name="news_country">Notícias de qual país?</string>
+    <string name="comments_none">Nenhum comentário para mostrar</string>
+    <string name="tv_comments_hint">Setas ▲▼ rolam · OK abre as respostas · Voltar fecha</string>
 </resources>

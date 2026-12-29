@@ -232,4 +232,6 @@
         <item quantity="other">%d replies</item>
     </plurals>
     <string name="news_country">News from which country?</string>
+    <string name="comments_none">No comments to show</string>
+    <string name="tv_comments_hint">▲▼ to scroll · OK opens replies · Back closes</string>
 </resources>
