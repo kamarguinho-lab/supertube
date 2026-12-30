@@ -18,15 +18,43 @@ public final class PlaylistUi {
         void onDone();
     }
 
+    /** Chamado quando o vídeo entrou numa playlist (para oferecer "Ver playlist"). */
+    public interface Saved {
+        void onSaved(String playlistId, String name);
+    }
+
+    private static String lastId(final Activity a) {
+        return a.getSharedPreferences("playlist_ui", Activity.MODE_PRIVATE)
+                .getString("last", null);
+    }
+
+    private static void setLast(final Activity a, final String id) {
+        a.getSharedPreferences("playlist_ui", Activity.MODE_PRIVATE).edit()
+                .putString("last", id).apply();
+    }
+
     private PlaylistUi() {
     }
 
     /** "Salvar em": marca/desmarca o vídeo em cada playlist, ou cria uma nova. */
     public static void saveTo(final Activity activity, final Favorites.Video video,
                               final Done done) {
+        saveTo(activity, video, done, null);
+    }
+
+    public static void saveTo(final Activity activity, final Favorites.Video video,
+                              final Done done, final Saved saved) {
         final Playlists store = new Playlists(activity);
         final List<Playlists.Playlist> lists = store.all();
         lists.removeIf(Playlists.Playlist::isLinked); // playlists do YouTube não recebem vídeos
+        // A última playlist usada fica em primeiro (a que você está montando)
+        final String last = lastId(activity);
+        for (int i = 0; i < lists.size(); i++) {
+            if (lists.get(i).id.equals(last)) {
+                lists.add(0, lists.remove(i));
+                break;
+            }
+        }
         final String[] names = new String[lists.size() + 1];
         final boolean[] checked = new boolean[lists.size() + 1];
         names[0] = activity.getString(R.string.playlist_new);
@@ -42,8 +70,13 @@ public final class PlaylistUi {
                         askName(activity, null, name -> {
                             final Playlists.Playlist p = store.create(name);
                             store.toggle(p.id, video);
-                            Toast.makeText(activity, activity.getString(R.string.playlist_saved,
-                                    name), Toast.LENGTH_SHORT).show();
+                            setLast(activity, p.id);
+                            if (saved != null) {
+                                saved.onSaved(p.id, name);
+                            } else {
+                                Toast.makeText(activity, activity.getString(
+                                        R.string.playlist_saved, name), Toast.LENGTH_SHORT).show();
+                            }
                             if (done != null) {
                                 done.onDone();
                             }
@@ -52,9 +85,17 @@ public final class PlaylistUi {
                     }
                     final Playlists.Playlist p = lists.get(which - 1);
                     final boolean inside = store.toggle(p.id, video);
-                    Toast.makeText(activity, activity.getString(inside
-                            ? R.string.playlist_saved : R.string.playlist_removed, p.name),
-                            Toast.LENGTH_SHORT).show();
+                    if (inside) {
+                        setLast(activity, p.id);
+                    }
+                    if (inside && saved != null) {
+                        dialog.dismiss();
+                        saved.onSaved(p.id, p.name);
+                    } else {
+                        Toast.makeText(activity, activity.getString(inside
+                                ? R.string.playlist_saved : R.string.playlist_removed, p.name),
+                                Toast.LENGTH_SHORT).show();
+                    }
                     if (done != null) {
                         done.onDone();
                     }

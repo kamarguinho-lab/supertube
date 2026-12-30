@@ -242,4 +242,6 @@
     <string name="sleep_end_video">Al final de este video</string>
     <string name="sleep_end_short">fin del video</string>
     <string name="sleep_done">Temporizador: reproducción en pausa. ¡Buenas noches!</string>
+    <string name="save_to_playlist_action">Guardar en lista</string>
+    <string name="see_playlist">Ver lista</string>
 </resources>

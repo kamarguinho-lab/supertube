@@ -293,20 +293,12 @@ public class PlayerActivity extends AppCompatActivity {
         updateSpeedLabel();
         findViewById(R.id.audio_dub).setOnClickListener(v -> chooseAudio());
         setupQueueAndChapters();
-        findViewById(R.id.save_playlist).setOnClickListener(v -> {
-            final StreamInfo info = currentInfo;
-            if (info != null) {
-                com.kamarguinho.supertube.data.PlaylistUi.saveTo(this,
-                        new Favorites.Video(info.getServiceId(), info.getUrl(), info.getName(),
-                                info.getUploaderName(), Images.best(info.getThumbnails())),
-                        null);
-            }
-        });
+        findViewById(R.id.save_playlist).setOnClickListener(v -> saveToPlaylist());
         uploaderAvatar = findViewById(R.id.uploader_avatar);
         subscribeButton = findViewById(R.id.subscribe);
         audioButton = findViewById(R.id.audio_only);
         favoriteButton = findViewById(R.id.favorite);
-        favoriteButton.setOnClickListener(v -> toggleFavorite());
+        favoriteButton.setOnClickListener(v -> likeAndOffer());
 
         final RecyclerView list = findViewById(R.id.related);
         list.setLayoutManager(new LinearLayoutManager(this));
@@ -678,10 +670,7 @@ public class PlayerActivity extends AppCompatActivity {
             if (info == null) {
                 return;
             }
-            final boolean wasFav = favorites.contains(info.getUrl());
-            toggleFavorite();
-            Toast.makeText(this, wasFav ? R.string.like_removed : R.string.liked_saved,
-                    Toast.LENGTH_SHORT).show();
+            likeAndOffer();
         });
         findViewById(R.id.land_dislike).setOnClickListener(v ->
                 findViewById(R.id.not_recommend).performClick());
@@ -1401,6 +1390,43 @@ public class PlayerActivity extends AppCompatActivity {
     }
 
     // ---------- Favoritos ----------
+
+    /**
+     * Gostei: salva nos Favoritos e oferece "Salvar na playlist", para ir montando uma
+     * playlist com as músicas que você está gostando.
+     */
+    private void likeAndOffer() {
+        final StreamInfo info = currentInfo;
+        if (info == null) {
+            return;
+        }
+        final boolean wasFav = favorites.contains(info.getUrl());
+        toggleFavorite();
+        if (wasFav) {
+            Toast.makeText(this, R.string.like_removed, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        com.google.android.material.snackbar.Snackbar
+                .make(findViewById(android.R.id.content), R.string.liked_saved, 6000)
+                .setAction(R.string.save_to_playlist_action, v -> saveToPlaylist())
+                .show();
+    }
+
+    /** "Salvar na playlist": a última usada aparece primeiro; depois oferece "Ver playlist". */
+    private void saveToPlaylist() {
+        final StreamInfo info = currentInfo;
+        if (info == null) {
+            return;
+        }
+        com.kamarguinho.supertube.data.PlaylistUi.saveTo(this,
+                new Favorites.Video(info.getServiceId(), info.getUrl(), info.getName(),
+                        info.getUploaderName(), Images.best(info.getThumbnails())),
+                null, (id, name) -> com.google.android.material.snackbar.Snackbar
+                        .make(findViewById(android.R.id.content),
+                                getString(R.string.playlist_saved, name), 6000)
+                        .setAction(R.string.see_playlist, v -> PlaylistActivity.open(this, id))
+                        .show());
+    }
 
     private void toggleFavorite() {
         final StreamInfo info = currentInfo;

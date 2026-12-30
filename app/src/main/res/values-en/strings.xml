@@ -242,4 +242,6 @@
     <string name="sleep_end_video">At the end of this video</string>
     <string name="sleep_end_short">end of video</string>
     <string name="sleep_done">Timer: playback paused. Good night!</string>
+    <string name="save_to_playlist_action">Save to playlist</string>
+    <string name="see_playlist">View playlist</string>
 </resources>
