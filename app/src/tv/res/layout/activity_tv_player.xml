@@ -125,54 +125,67 @@
             android:orientation="vertical"
             android:paddingTop="64dp">
 
-            <LinearLayout
+            <!-- Rola para o lado quando os botões não cabem na tela (antes os últimos sumiam) -->
+            <HorizontalScrollView
                 android:id="@+id/actions_row"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:clipChildren="false"
+                android:clipToPadding="false"
+                android:fillViewport="false"
                 android:paddingHorizontal="40dp"
-                android:paddingBottom="8dp">
+                android:paddingBottom="8dp"
+                android:scrollbars="none">
 
-                <include
-                    android:id="@+id/action_favorite"
-                    layout="@layout/tv_action" />
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:orientation="horizontal"
+                    android:paddingVertical="4dp">
 
-                <include
-                    android:id="@+id/action_save"
-                    layout="@layout/tv_action" />
+                    <include
+                        android:id="@+id/action_favorite"
+                        layout="@layout/tv_action" />
 
-                <include
-                    android:id="@+id/action_channel"
-                    layout="@layout/tv_action" />
+                    <include
+                        android:id="@+id/action_audio"
+                        layout="@layout/tv_action" />
 
-                <include
-                    android:id="@+id/action_subscribe"
-                    layout="@layout/tv_action" />
+                    <include
+                        android:id="@+id/action_quality"
+                        layout="@layout/tv_action" />
 
-                <include
-                    android:id="@+id/action_comments"
-                    layout="@layout/tv_action" />
+                    <include
+                        android:id="@+id/action_subtitles"
+                        layout="@layout/tv_action" />
 
-                <include
-                    android:id="@+id/action_block"
-                    layout="@layout/tv_action" />
+                    <include
+                        android:id="@+id/action_comments"
+                        layout="@layout/tv_action" />
 
-                <include
-                    android:id="@+id/action_audio"
-                    layout="@layout/tv_action" />
+                    <include
+                        android:id="@+id/action_save"
+                        layout="@layout/tv_action" />
 
-                <include
-                    android:id="@+id/action_quality"
-                    layout="@layout/tv_action" />
+                    <include
+                        android:id="@+id/action_channel"
+                        layout="@layout/tv_action" />
 
-                <include
-                    android:id="@+id/action_subtitles"
-                    layout="@layout/tv_action" />
+                    <include
+                        android:id="@+id/action_subscribe"
+                        layout="@layout/tv_action" />
 
-                <include
-                    android:id="@+id/action_next"
-                    layout="@layout/tv_action" />
-            </LinearLayout>
+                    <include
+                        android:id="@+id/action_block"
+                        layout="@layout/tv_action" />
+
+                    <include
+                        android:id="@+id/action_next"
+                        layout="@layout/tv_action" />
+
+                </LinearLayout>
+            </HorizontalScrollView>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/panel_rows"
