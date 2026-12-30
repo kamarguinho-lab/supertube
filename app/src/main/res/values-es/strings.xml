@@ -234,4 +234,12 @@
     <string name="news_country">¿Noticias de qué país?</string>
     <string name="comments_none">No hay comentarios para mostrar</string>
     <string name="tv_comments_hint">▲▼ para desplazarte · OK abre las respuestas · Atrás cierra</string>
+    <string name="sleep_title">Temporizador para dormir</string>
+    <string name="sleep_set">Se pausará en %1$d min. Luego la pantalla del teléfono se apaga sola.</string>
+    <string name="sleep_end_set">Se pausará al final de este video.</string>
+    <string name="sleep_off">Apagar temporizador</string>
+    <string name="sleep_off_toast">Temporizador apagado</string>
+    <string name="sleep_end_video">Al final de este video</string>
+    <string name="sleep_end_short">fin del video</string>
+    <string name="sleep_done">Temporizador: reproducción en pausa. ¡Buenas noches!</string>
 </resources>

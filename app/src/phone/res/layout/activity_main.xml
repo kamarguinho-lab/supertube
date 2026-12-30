@@ -259,6 +259,18 @@
                     app:icon="@drawable/ic_download" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/sleep_timer"
+                    style="@style/Pill"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="8dp"
+                    android:gravity="start|center_vertical"
+                    android:text="@string/sleep_title"
+                    android:textSize="16sp"
+                    app:cornerRadius="12dp"
+                    app:icon="@drawable/ic_timer" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/open_playlists"
                     style="@style/Pill"
                     android:layout_width="match_parent"

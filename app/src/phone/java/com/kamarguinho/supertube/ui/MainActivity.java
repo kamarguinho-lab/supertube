@@ -278,6 +278,8 @@ public class MainActivity extends AppCompatActivity {
         historyHeader = findViewById(R.id.history_header);
         findViewById(R.id.open_history).setOnClickListener(v -> showHistory());
         findViewById(R.id.open_downloads).setOnClickListener(v -> DownloadsActivity.open(this));
+        findViewById(R.id.sleep_timer).setOnClickListener(v ->
+                com.kamarguinho.supertube.player.SleepTimer.choose(this, this::updateSleepButton));
         findViewById(R.id.open_playlists).setOnClickListener(v ->
                 PlaylistsActivity.open(this));
         setupAccount();
@@ -522,9 +524,21 @@ public class MainActivity extends AppCompatActivity {
         @Override
         public void run() {
             updateMiniPlayer();
+            updateSleepButton();
             miniHandler.postDelayed(this, 1000);
         }
     };
+
+    /** Botão do timer mostra quanto falta: "Timer para dormir · 23 min". */
+    private void updateSleepButton() {
+        final TextView b = findViewById(R.id.sleep_timer);
+        if (b == null) {
+            return;
+        }
+        final String left = com.kamarguinho.supertube.player.SleepTimer.remaining(this);
+        b.setText(left.isEmpty() ? getString(R.string.sleep_title)
+                : getString(R.string.sleep_title) + " \u00b7 " + left);
+    }
 
     private void setupMiniPlayer() {
         findViewById(R.id.mini_player).setOnClickListener(v -> openFullPlayer());

@@ -236,4 +236,12 @@
     <string name="news_country">Notícias de qual país?</string>
     <string name="comments_none">Nenhum comentário para mostrar</string>
     <string name="tv_comments_hint">Setas ▲▼ rolam · OK abre as respostas · Voltar fecha</string>
+    <string name="sleep_title">Timer para dormir</string>
+    <string name="sleep_set">Vai pausar em %1$d min. Depois a tela do celular apaga sozinha.</string>
+    <string name="sleep_end_set">Vai pausar no fim deste vídeo.</string>
+    <string name="sleep_off">Desligar timer</string>
+    <string name="sleep_off_toast">Timer desligado</string>
+    <string name="sleep_end_video">No fim deste vídeo</string>
+    <string name="sleep_end_short">fim do vídeo</string>
+    <string name="sleep_done">Timer: reprodução pausada. Boa noite!</string>
 </resources>

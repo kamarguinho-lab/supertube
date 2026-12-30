@@ -288,6 +288,8 @@ public class PlayerActivity extends AppCompatActivity {
         findViewById(R.id.subtitles).setOnClickListener(v -> chooseSubtitle());
         findViewById(R.id.quality).setOnClickListener(v -> chooseQuality());
         findViewById(R.id.speed).setOnClickListener(v -> chooseSpeed());
+        findViewById(R.id.sleep_timer_btn).setOnClickListener(v ->
+                com.kamarguinho.supertube.player.SleepTimer.choose(this, null));
         updateSpeedLabel();
         findViewById(R.id.audio_dub).setOnClickListener(v -> chooseAudio());
         setupQueueAndChapters();
@@ -687,11 +689,12 @@ public class PlayerActivity extends AppCompatActivity {
                 findViewById(R.id.save_playlist).performClick());
         findViewById(R.id.land_share).setOnClickListener(v -> share());
         findViewById(R.id.land_more).setOnClickListener(v -> {
-            final int[] ids = {R.id.comments_card, R.id.quality, R.id.speed, R.id.subtitles,
+            final int[] ids = {R.id.comments_card, R.id.quality, R.id.speed, R.id.sleep_timer_btn, R.id.subtitles,
                     R.id.audio_dub, R.id.audio_only,
                     R.id.download};
             final String[] labels = {getString(R.string.comments),
                     getString(R.string.quality), getString(R.string.speed),
+                    getString(R.string.sleep_title),
                     getString(R.string.subtitles),
                     getString(R.string.audio_dub), getString(R.string.audio_only),
                     getString(R.string.download)};

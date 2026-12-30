@@ -234,4 +234,12 @@
     <string name="news_country">News from which country?</string>
     <string name="comments_none">No comments to show</string>
     <string name="tv_comments_hint">▲▼ to scroll · OK opens replies · Back closes</string>
+    <string name="sleep_title">Sleep timer</string>
+    <string name="sleep_set">Will pause in %1$d min. Then the phone screen turns off by itself.</string>
+    <string name="sleep_end_set">Will pause at the end of this video.</string>
+    <string name="sleep_off">Turn off timer</string>
+    <string name="sleep_off_toast">Timer off</string>
+    <string name="sleep_end_video">At the end of this video</string>
+    <string name="sleep_end_short">end of video</string>
+    <string name="sleep_done">Timer: playback paused. Good night!</string>
 </resources>
