@@ -262,32 +262,103 @@ public class TvMainActivity extends AppCompatActivity {
         }
         updateRailIcons();
 
-        // Idioma (Português / English)
-        final View language = findViewById(R.id.rail_language);
-        ((ImageView) language.findViewById(R.id.rail_icon)).setImageResource(R.drawable.ic_dub);
-        ((TextView) language.findViewById(R.id.rail_label)).setText(getString(
-                R.string.language_current,
-                com.kamarguinho.supertube.util.LangUi.currentLabel(this)));
-        language.setOnClickListener(v -> com.kamarguinho.supertube.util.LangUi.show(this));
+        // Categorias no menu, como no YouTube (Música, Filmes, Jogos, Podcasts...)
+        for (int i = 0; i < RAIL_CATS.length; i++) {
+            final View item = findViewById(RAIL_CAT_IDS[i]);
+            final int chip = categoryIndex(RAIL_CATS[i][0]);
+            catItems[i] = item;
+            catChip[i] = chip;
+            ((ImageView) item.findViewById(R.id.rail_icon)).setImageResource(RAIL_CAT_ICONS[i]);
+            ((TextView) item.findViewById(R.id.rail_label)).setText(
+                    com.kamarguinho.supertube.util.Lang.t(RAIL_CATS[i][0]));
+            final Runnable open = () -> {
+                showSection(SECTION_HOME);
+                if (chip >= 0) {
+                    selectChip(chip);
+                }
+                updateRailIcons();
+                focusContent();
+            };
+            item.setOnClickListener(v -> open.run());
+            item.setOnKeyListener((v, keyCode, event) -> {
+                if (event.getAction() == KeyEvent.ACTION_DOWN
+                        && keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                    open.run();
+                    return true;
+                }
+                return false;
+            });
+        }
 
-        // Backup: o celular abre um endereço da TV no navegador (só na rede de casa)
-        final View backup = findViewById(R.id.rail_backup);
-        ((ImageView) backup.findViewById(R.id.rail_icon)).setImageResource(R.drawable.ic_download);
-        ((TextView) backup.findViewById(R.id.rail_label)).setText(R.string.backup_title);
-        backup.setOnClickListener(v -> showBackup());
-
-        // Botão Atualizar, no fim do menu
-        final View update = findViewById(R.id.rail_update);
-        ((ImageView) update.findViewById(R.id.rail_icon)).setImageResource(R.drawable.ic_update);
-        ((TextView) update.findViewById(R.id.rail_label)).setText(R.string.update_button);
-        update.setOnClickListener(v ->
-                com.kamarguinho.supertube.update.Updater.checkAndPrompt(this, false));
+        // Configurações: idioma, backup e atualizar num lugar só
+        final View settings = findViewById(R.id.rail_settings);
+        ((ImageView) settings.findViewById(R.id.rail_icon)).setImageResource(R.drawable.ic_settings);
+        ((TextView) settings.findViewById(R.id.rail_label)).setText(R.string.settings);
+        settings.setOnClickListener(v -> showSettings());
         ((TextView) findViewById(R.id.rail_version)).setText(
                 com.kamarguinho.supertube.update.Updater.currentVersion());
 
         // O menu abre (mostra os nomes) quando recebe o foco e fecha quando sai
         rail.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) ->
                 setRailExpanded(newFocus != null && isInside(newFocus, rail)));
+    }
+
+    private static final String[][] RAIL_CATS = {
+            {"Música"}, {"Filmes"}, {"Séries"}, {"Notícias"}, {"Ao vivo"}, {"Infantil"},
+            {"Esportes"}, {"Jogos"}, {"Podcasts"},
+    };
+    private static final int[] RAIL_CAT_IDS = {R.id.rail_cat_music, R.id.rail_cat_movies,
+            R.id.rail_cat_series, R.id.rail_cat_news, R.id.rail_cat_live, R.id.rail_cat_kids,
+            R.id.rail_cat_sports, R.id.rail_cat_games, R.id.rail_cat_podcasts};
+    private static final int[] RAIL_CAT_ICONS = {R.drawable.ic_music, R.drawable.ic_movie,
+            R.drawable.ic_tv, R.drawable.ic_news, R.drawable.ic_live, R.drawable.ic_kids,
+            R.drawable.ic_trophy, R.drawable.ic_games, R.drawable.ic_mic};
+    private final View[] catItems = new View[RAIL_CATS.length];
+    private final int[] catChip = new int[RAIL_CATS.length];
+
+    private static int categoryIndex(final String name) {
+        for (int i = 0; i < CATEGORIES.length; i++) {
+            if (CATEGORIES[i][0].equals(name)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Configurações: Idioma, Backup e Atualizar (e a versão no título). */
+    private void showSettings() {
+        final String[] items = {
+                getString(R.string.language_current,
+                        com.kamarguinho.supertube.util.LangUi.currentLabel(this)),
+                getString(R.string.backup_title),
+                getString(R.string.update_button),
+        };
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.settings) + "  \u00b7  "
+                        + getString(R.string.version_label,
+                        com.kamarguinho.supertube.update.Updater.currentVersion()))
+                .setItems(items, (d, which) -> {
+                    if (which == 0) {
+                        com.kamarguinho.supertube.util.LangUi.show(this);
+                    } else if (which == 1) {
+                        showBackup();
+                    } else {
+                        com.kamarguinho.supertube.update.Updater.checkAndPrompt(this, false);
+                    }
+                })
+                .show();
+    }
+
+    /** Mostra/esconde os nomes de todos os itens do menu. */
+    private void setRailLabels(final View v, final boolean visible) {
+        if (v.getId() == R.id.rail_label) {
+            v.setVisibility(visible ? View.VISIBLE : View.GONE);
+        } else if (v instanceof ViewGroup) {
+            final ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                setRailLabels(g.getChildAt(i), visible);
+            }
+        }
     }
 
     private static boolean isInside(View v, final View parent) {
@@ -317,15 +388,8 @@ public class TvMainActivity extends AppCompatActivity {
                 .setDuration(180).start();
         findViewById(R.id.rail_brand).setVisibility(expanded ? View.VISIBLE : View.GONE);
         findViewById(R.id.rail_version).setVisibility(expanded ? View.VISIBLE : View.INVISIBLE);
-        for (final View item : railItems) {
-            item.findViewById(R.id.rail_label).setVisibility(expanded ? View.VISIBLE : View.GONE);
-        }
-        findViewById(R.id.rail_update).findViewById(R.id.rail_label)
-                .setVisibility(expanded ? View.VISIBLE : View.GONE);
-        findViewById(R.id.rail_language).findViewById(R.id.rail_label)
-                .setVisibility(expanded ? View.VISIBLE : View.GONE);
-        findViewById(R.id.rail_backup).findViewById(R.id.rail_label)
-                .setVisibility(expanded ? View.VISIBLE : View.GONE);
+        setRailLabels(rail, expanded);
+        findViewById(R.id.rail_brand).setVisibility(expanded ? View.VISIBLE : View.GONE);
     }
 
     private void updateRailIcons() {
@@ -336,8 +400,20 @@ public class TvMainActivity extends AppCompatActivity {
                 {R.drawable.ic_history, R.drawable.ic_history},
                 {R.drawable.ic_account_outline, R.drawable.ic_account_filled},
         };
+        // Se a categoria aberta está no menu (Música, Filmes...), ela fica marcada
+        int activeCat = -1;
+        for (int i = 0; i < catItems.length; i++) {
+            final boolean on = section == SECTION_HOME && catItems[i] != null
+                    && catChip[i] == chipSelected;
+            if (on) {
+                activeCat = i;
+            }
+            if (catItems[i] != null) {
+                catItems[i].setSelected(on);
+            }
+        }
         for (int i = 0; i < railItems.length; i++) {
-            final boolean active = i == section;
+            final boolean active = i == section && !(i == SECTION_HOME && activeCat >= 0);
             ((ImageView) railItems[i].findViewById(R.id.rail_icon))
                     .setImageResource(icons[i][active ? 1 : 0]);
             railItems[i].setSelected(active);
@@ -445,6 +521,7 @@ public class TvMainActivity extends AppCompatActivity {
         chips.get(chipSelected).setSelected(false);
         chipSelected = index;
         chips.get(index).setSelected(true);
+        updateRailIcons();
         final int token = ++homeToken;
 
         if (CATEGORIES[index][1] == null) {

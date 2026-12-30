@@ -244,4 +244,6 @@
     <string name="sleep_done">Temporizador: reproducción en pausa. ¡Buenas noches!</string>
     <string name="save_to_playlist_action">Guardar en lista</string>
     <string name="see_playlist">Ver lista</string>
+    <string name="settings">Configuración</string>
+    <string name="description">Descripción</string>
 </resources>

@@ -157,6 +157,16 @@ public class TvPlayerActivity extends AppCompatActivity {
                 findViewById(R.id.seek_right));
         playerView.setShowSubtitleButton(false);
         Subtitles.applyStyle(playerView.getSubtitleView(), 1.15f);
+        // Legenda sempre centralizada embaixo (a traduzida vinha escondida na esquerda).
+        // Este ouvinte entra depois do da tela do player, então a versão centralizada vence.
+        relatedPlayer.addListener(new com.google.android.exoplayer2.Player.Listener() {
+            @Override
+            public void onCues(@NonNull final com.google.android.exoplayer2.text.CueGroup group) {
+                if (playerView.getSubtitleView() != null) {
+                    playerView.getSubtitleView().setCues(Subtitles.centered(group.cues));
+                }
+            }
+        });
         playerView.setControllerVisibilityListener(
                 (StyledPlayerView.ControllerVisibilityListener) visibility ->
                 {
@@ -428,6 +438,17 @@ public class TvPlayerActivity extends AppCompatActivity {
             }
         });
 
+        final View actionDescription = findViewById(R.id.action_description);
+        setAction(actionDescription, R.drawable.ic_info, R.string.description);
+        TvAdapters.focusZoom(actionDescription, 1.06f);
+        actionDescription.setOnClickListener(v -> showDescription());
+        // Botões da direita: só o ícone; o nome aparece quando o botão está com foco
+        for (final int id : new int[]{R.id.action_favorite, R.id.action_comments,
+                R.id.action_save, R.id.action_block, R.id.action_audio, R.id.action_subtitles,
+                R.id.action_quality, R.id.action_next}) {
+            iconOnly(findViewById(id));
+        }
+
         panelBox = findViewById(R.id.panel_box);
         panelScrim = findViewById(R.id.panel_scrim);
         actionsRow = findViewById(R.id.actions_row);
@@ -581,6 +602,51 @@ public class TvPlayerActivity extends AppCompatActivity {
         rowsAdapter.start(new TvAdapters.Row(getString(R.string.tv_more_like, seed.getName()),
                 new com.kamarguinho.supertube.data.Pagers.RelatedPager(
                         java.util.Collections.singletonList(seed))));
+    }
+
+    /** Botão redondo só com ícone; com foco ele mostra o nome (e cresce um pouco). */
+    private static void iconOnly(final View action) {
+        final TextView label = action.findViewById(R.id.action_label);
+        final float d = action.getResources().getDisplayMetrics().density;
+        label.setVisibility(View.GONE);
+        action.setPaddingRelative((int) (11 * d), 0, (int) (11 * d), 0);
+        action.setOnFocusChangeListener((v, has) -> {
+            label.setVisibility(has ? View.VISIBLE : View.GONE);
+            v.setPaddingRelative((int) ((has ? 16 : 11) * d), 0, (int) ((has ? 18 : 11) * d), 0);
+            v.animate().scaleX(has ? 1.06f : 1f).scaleY(has ? 1.06f : 1f)
+                    .setDuration(150).start();
+            v.setElevation(has ? 8f : 0f);
+        });
+    }
+
+    /** Descrição do vídeo numa janela que rola com as setas do controle. */
+    private void showDescription() {
+        final StreamInfo info = current;
+        if (info == null) {
+            return;
+        }
+        String text = "";
+        if (info.getDescription() != null && info.getDescription().getContent() != null) {
+            text = android.text.Html.fromHtml(info.getDescription().getContent(),
+                    android.text.Html.FROM_HTML_MODE_COMPACT).toString().trim();
+        }
+        final float d = getResources().getDisplayMetrics().density;
+        final TextView body = new TextView(this);
+        body.setText(text.isEmpty() ? "—" : text);
+        body.setTextColor(0xFFF1F1F1);
+        body.setTextSize(16);
+        body.setLineSpacing(0, 1.15f);
+        body.setPadding((int) (24 * d), (int) (8 * d), (int) (24 * d), (int) (16 * d));
+        final android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.setFocusable(true);
+        scroll.addView(body);
+        final android.app.AlertDialog dlg = new android.app.AlertDialog.Builder(this)
+                .setTitle(info.getName())
+                .setView(scroll)
+                .setPositiveButton(R.string.close, null)
+                .create();
+        dlg.setOnShowListener(x -> scroll.requestFocus());
+        dlg.show();
     }
 
     private static void setAction(final View action, final int icon, final int label) {

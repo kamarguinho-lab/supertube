@@ -244,4 +244,6 @@
     <string name="sleep_done">Timer: playback paused. Good night!</string>
     <string name="save_to_playlist_action">Save to playlist</string>
     <string name="see_playlist">View playlist</string>
+    <string name="settings">Settings</string>
+    <string name="description">Description</string>
 </resources>

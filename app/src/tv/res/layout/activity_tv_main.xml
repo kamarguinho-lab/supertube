@@ -282,41 +282,87 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <include
-            android:id="@+id/rail_search"
-            layout="@layout/tv_rail_item" />
-
-        <include
-            android:id="@+id/rail_home"
-            layout="@layout/tv_rail_item" />
-
-        <include
-            android:id="@+id/rail_subs"
-            layout="@layout/tv_rail_item" />
-
-        <include
-            android:id="@+id/rail_history"
-            layout="@layout/tv_rail_item" />
-
-        <include
-            android:id="@+id/rail_you"
-            layout="@layout/tv_rail_item" />
-
-        <View
+        <!-- Itens do menu (rola quando não cabem na tela) -->
+        <ScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/rail_items"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <include
+                    android:id="@+id/rail_search"
+                    layout="@layout/tv_rail_item" />
+
+                <include
+                    android:id="@+id/rail_home"
+                    layout="@layout/tv_rail_item" />
+
+                <include
+                    android:id="@+id/rail_subs"
+                    layout="@layout/tv_rail_item" />
+
+                <include
+                    android:id="@+id/rail_history"
+                    layout="@layout/tv_rail_item" />
+
+                <include
+                    android:id="@+id/rail_you"
+                    layout="@layout/tv_rail_item" />
+
+                <View
+                    android:id="@+id/rail_divider"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="8dp"
+                    android:background="#33FFFFFF" />
+
+                <include
+                    android:id="@+id/rail_cat_music"
+                    layout="@layout/tv_rail_item" />
+
+                <include
+                    android:id="@+id/rail_cat_movies"
+                    layout="@layout/tv_rail_item" />
+
+                <include
+                    android:id="@+id/rail_cat_series"
+                    layout="@layout/tv_rail_item" />
+
+                <include
+                    android:id="@+id/rail_cat_news"
+                    layout="@layout/tv_rail_item" />
+
+                <include
+                    android:id="@+id/rail_cat_live"
+                    layout="@layout/tv_rail_item" />
+
+                <include
+                    android:id="@+id/rail_cat_kids"
+                    layout="@layout/tv_rail_item" />
+
+                <include
+                    android:id="@+id/rail_cat_sports"
+                    layout="@layout/tv_rail_item" />
+
+                <include
+                    android:id="@+id/rail_cat_games"
+                    layout="@layout/tv_rail_item" />
+
+                <include
+                    android:id="@+id/rail_cat_podcasts"
+                    layout="@layout/tv_rail_item" />
+
+            </LinearLayout>
+        </ScrollView>
 
         <include
-            android:id="@+id/rail_language"
-            layout="@layout/tv_rail_item" />
-
-        <include
-            android:id="@+id/rail_backup"
-            layout="@layout/tv_rail_item" />
-
-        <include
-            android:id="@+id/rail_update"
+            android:id="@+id/rail_settings"
             layout="@layout/tv_rail_item" />
 
         <TextView

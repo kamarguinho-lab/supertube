@@ -154,6 +154,32 @@ public final class Subtitles {
         view.setApplyEmbeddedFontSizes(false);
     }
 
+    /**
+     * Legendas do YouTube (principalmente as traduzidas automaticamente) vêm com posição
+     * "colada à esquerda". Aqui cada linha volta para o centro, embaixo, como no YouTube.
+     */
+    public static java.util.List<com.google.android.exoplayer2.text.Cue> centered(
+            final java.util.List<com.google.android.exoplayer2.text.Cue> cues) {
+        final java.util.List<com.google.android.exoplayer2.text.Cue> out =
+                new java.util.ArrayList<>(cues.size());
+        for (final com.google.android.exoplayer2.text.Cue c : cues) {
+            if (c.bitmap != null) {
+                out.add(c);
+                continue;
+            }
+            out.add(c.buildUpon()
+                    .setTextAlignment(android.text.Layout.Alignment.ALIGN_CENTER)
+                    .setPosition(com.google.android.exoplayer2.text.Cue.DIMEN_UNSET)
+                    .setPositionAnchor(com.google.android.exoplayer2.text.Cue.TYPE_UNSET)
+                    .setLine(com.google.android.exoplayer2.text.Cue.DIMEN_UNSET,
+                            com.google.android.exoplayer2.text.Cue.TYPE_UNSET)
+                    .setLineAnchor(com.google.android.exoplayer2.text.Cue.TYPE_UNSET)
+                    .setSize(com.google.android.exoplayer2.text.Cue.DIMEN_UNSET)
+                    .build());
+        }
+        return out;
+    }
+
     /** O extrator entrega TTML; pedimos WebVTT, que o player lê melhor. */
     private static String asVtt(final String url) {
         if (url.contains("fmt=")) {

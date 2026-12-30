@@ -246,4 +246,6 @@
     <string name="sleep_done">Timer: reprodução pausada. Boa noite!</string>
     <string name="save_to_playlist_action">Salvar na playlist</string>
     <string name="see_playlist">Ver playlist</string>
+    <string name="settings">Configurações</string>
+    <string name="description">Descrição</string>
 </resources>
