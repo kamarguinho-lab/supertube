@@ -626,8 +626,8 @@ public class TvPlayerActivity extends AppCompatActivity {
             return;
         }
         String text = "";
-        if (info.getDescription() != null && info.getDescription().getContent() != null) {
-            text = android.text.Html.fromHtml(info.getDescription().getContent(),
+        if (info.getDescription() != null && info.getDescription().content() != null) {
+            text = android.text.Html.fromHtml(info.getDescription().content(),
                     android.text.Html.FROM_HTML_MODE_COMPACT).toString().trim();
         }
         final float d = getResources().getDisplayMetrics().density;
