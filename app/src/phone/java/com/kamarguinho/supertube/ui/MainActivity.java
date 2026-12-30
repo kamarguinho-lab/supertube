@@ -540,15 +540,119 @@ public class MainActivity extends AppCompatActivity {
                 : getString(R.string.sleep_title) + " \u00b7 " + left);
     }
 
-    private void setupMiniPlayer() {
-        findViewById(R.id.mini_player).setOnClickListener(v -> openFullPlayer());
-        // O vídeo pequeno também abre o player grande ao tocar
-        final View miniVideo = findViewById(R.id.mini_video);
-        miniVideo.setOnTouchListener((v, e) -> {
-            if (e.getAction() == android.view.MotionEvent.ACTION_UP) {
-                openFullPlayer();
+    /**
+     * Arrastar a telinha: segue o dedo, fica dentro da tela, encosta no lado mais perto ao
+     * soltar e lembra o lugar. Um toque sem arrastar abre o player grande.
+     */
+    private final class MiniDrag implements View.OnTouchListener {
+        private final View card;
+        private final int slop;
+        private float downX;
+        private float downY;
+        private float startTx;
+        private float startTy;
+        private boolean dragging;
+
+        MiniDrag(final View card) {
+            this.card = card;
+            this.slop = android.view.ViewConfiguration.get(MainActivity.this)
+                    .getScaledTouchSlop();
+        }
+
+        @Override
+        public boolean onTouch(final View v, final android.view.MotionEvent e) {
+            switch (e.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    downX = e.getRawX();
+                    downY = e.getRawY();
+                    startTx = card.getTranslationX();
+                    startTy = card.getTranslationY();
+                    dragging = false;
+                    card.animate().cancel();
+                    return true;
+                case android.view.MotionEvent.ACTION_MOVE:
+                    final float dx = e.getRawX() - downX;
+                    final float dy = e.getRawY() - downY;
+                    if (!dragging && Math.hypot(dx, dy) > slop) {
+                        dragging = true;
+                    }
+                    if (dragging) {
+                        card.setTranslationX(clampX(startTx + dx));
+                        card.setTranslationY(clampY(startTy + dy));
+                    }
+                    return true;
+                case android.view.MotionEvent.ACTION_UP:
+                    if (!dragging) {
+                        openFullPlayer();
+                        return true;
+                    }
+                    // Encosta no lado esquerdo ou direito, o que estiver mais perto
+                    final float minX = clampX(-Float.MAX_VALUE);
+                    final float tx = card.getTranslationX() < minX / 2 ? minX : 0f;
+                    card.animate().translationX(tx).setDuration(180).start();
+                    saveMiniPosition(tx == 0f ? 1f : 0f, card.getTranslationY());
+                    return true;
+                case android.view.MotionEvent.ACTION_CANCEL:
+                    dragging = false;
+                    return true;
+                default:
+                    return false;
             }
-            return true;
+        }
+    }
+
+    /** A telinha começa embaixo à direita; translação negativa leva para esquerda/cima. */
+    private float clampX(final float tx) {
+        final View card = findViewById(R.id.mini_player);
+        final View parent = (View) card.getParent();
+        final float margin = 12 * getResources().getDisplayMetrics().density;
+        final float min = -(parent.getWidth() - card.getWidth() - 2 * margin);
+        return Math.max(Math.min(tx, 0f), Math.min(0f, min));
+    }
+
+    private float clampY(final float ty) {
+        final View card = findViewById(R.id.mini_player);
+        final View parent = (View) card.getParent();
+        final float margin = 12 * getResources().getDisplayMetrics().density;
+        final float min = -(parent.getHeight() - card.getHeight() - 2 * margin);
+        return Math.max(Math.min(ty, 0f), Math.min(0f, min));
+    }
+
+    private void saveMiniPosition(final float side, final float ty) {
+        final View card = findViewById(R.id.mini_player);
+        final View parent = (View) card.getParent();
+        final float range = Math.max(1f, parent.getHeight() - card.getHeight());
+        getSharedPreferences("mini_player", MODE_PRIVATE).edit()
+                .putFloat("side", side).putFloat("y", -ty / range).apply();
+    }
+
+    private void restoreMiniPosition() {
+        final View card = findViewById(R.id.mini_player);
+        if (card.getWidth() == 0) {
+            return;
+        }
+        final View parent = (View) card.getParent();
+        final android.content.SharedPreferences p =
+                getSharedPreferences("mini_player", MODE_PRIVATE);
+        final float side = p.getFloat("side", 1f);
+        final float y = p.getFloat("y", 0f);
+        final float range = Math.max(1f, parent.getHeight() - card.getHeight());
+        card.setTranslationX(side >= 0.5f ? 0f : clampX(-Float.MAX_VALUE));
+        card.setTranslationY(clampY(-y * range));
+    }
+
+    private void setupMiniPlayer() {
+        // Toque abre o player grande; arrastar leva a telinha para qualquer lugar da tela
+        final View card = findViewById(R.id.mini_player);
+        final View.OnTouchListener drag = new MiniDrag(card);
+        card.setOnTouchListener(drag);
+        findViewById(R.id.mini_video).setOnTouchListener(drag);
+        findViewById(R.id.mini_thumb).setOnTouchListener(drag);
+        // Quando a telinha aparece, volta para o último lugar onde você deixou
+        card.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol || b - t != ob - ot) {
+                restoreMiniPosition();
+            }
         });
         findViewById(R.id.mini_play).setOnClickListener(v -> {
             final com.google.android.exoplayer2.ExoPlayer p =
